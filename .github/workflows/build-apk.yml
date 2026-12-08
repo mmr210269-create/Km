@@ -1,0 +1,105 @@
+name: Build NEXUS OS Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Web Assets
+        run: |
+          mkdir -p www
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+
+      - name: Wrap with Capacitor & StatusBar Fix
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6
+          npx cap init "NEXUS OS" "com.nexus.personalos" --web-dir www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.nexus.personalos",
+            "appName": "NEXUS OS",
+            "webDir": "www",
+            "plugins": {
+              "StatusBar": {
+                "overlaysWebView": false,
+                "style": "DARK",
+                "backgroundColor": "#04050c"
+              }
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate Custom NEXUS OS Launcher Icon
+        run: |
+          pip install --break-system-packages pillow
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          python3 - << 'EOF'
+          from PIL import Image, ImageDraw
+          import os
+
+          sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192
+          }
+
+          for folder, s in sizes.items():
+            img = Image.new('RGBA', (s, s), (4, 5, 12, 255))
+            draw = ImageDraw.Draw(img)
+            p1 = int(s * 0.12)
+            w1 = max(2, int(s * 0.055))
+            draw.ellipse([p1, p1, s - p1, s - p1], outline=(0, 243, 255, 255), width=w1)
+            p2 = int(s * 0.26)
+            w2 = max(2, int(s * 0.04))
+            draw.ellipse([p2, p2, s - p2, s - p2], outline=(255, 0, 127, 255), width=w2)
+            p3 = int(s * 0.39)
+            draw.ellipse([p3, p3, s - p3, s - p3], fill=(0, 243, 255, 255))
+            out_dir = f'android/app/src/main/res/{folder}'
+            os.makedirs(out_dir, exist_ok=True)
+            img.save(f'{out_dir}/ic_launcher.png')
+            img.save(f'{out_dir}/ic_launcher_round.png')
+          EOF
+
+      - name: Inject Native Mic & Audio Permissions
+        run: |
+          sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application|' android/app/src/main/AndroidManifest.xml
+
+      - name: Compile APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Export Downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-OS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
