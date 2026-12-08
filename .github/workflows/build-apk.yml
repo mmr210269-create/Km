@@ -23,8 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Prepare Web Assets
         run: |
@@ -57,7 +59,7 @@ jobs:
 
       - name: Generate Custom NEXUS OS Launcher Icon
         run: |
-          pip install --break-system-packages pillow
+          python3 -m pip install --break-system-packages pillow
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           python3 - << 'EOF'
           from PIL import Image, ImageDraw
