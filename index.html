@@ -1,3764 +1,1014 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#04050c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>NEXUS // Liquid Glass OS v4.1</title>
-  <style>
-    :root {
-      --bg-base: #04050c;
-      --cyan: #00f3ff;
-      --magenta: #ff007f;
-      --violet: #7c3aed;
-      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(0, 243, 255, 0.04) 100%);
-      --glass-popup: linear-gradient(165deg, rgba(16, 20, 36, 0.82) 0%, rgba(8, 10, 20, 0.94) 100%);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.35);
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-base);
-      color: #f1f5f9;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Ambient Liquid Orbs */
-    .liquid-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.42;
-      animation: floatBlob 14s infinite alternate ease-in-out;
-    }
-
-    .blob-1 {
-      width: 260px;
-      height: 260px;
-      background: radial-gradient(circle, #00f3ff, #0284c7);
-      top: -40px;
-      left: -60px;
-    }
-
-    .blob-2 {
-      width: 290px;
-      height: 290px;
-      background: radial-gradient(circle, #ff007f, #7c3aed);
-      bottom: 8%;
-      right: -80px;
-      animation-delay: -5s;
-    }
-
-    .blob-3 {
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, #38bdf8, #6366f1);
-      top: 42%;
-      left: 25%;
-      opacity: 0.24;
-      animation-delay: -9s;
-    }
-
-    @keyframes floatBlob {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, -35px) scale(1.12); }
-    }
-
-    .app-container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 480px;
-      padding: 16px 16px 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Liquid Glass Surface */
-    .glass-surface {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      border-top-color: var(--glass-highlight);
-      border-left-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.22);
-    }
-
-    /* Header */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 20px;
-    }
-
-    .logo {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 2.2px;
-      color: #ffffff;
-      text-shadow: 0 0 14px rgba(0, 243, 255, 0.55);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .logo span { color: var(--cyan); }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .status-pill {
-      font-size: 0.64rem;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 9px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      background-color: var(--cyan);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--cyan);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.8); }
-    }
-
-    .top-icon-btn {
-      width: 35px;
-      height: 35px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-top-color: rgba(255, 255, 255, 0.4);
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .top-icon-btn:active {
-      transform: scale(0.9);
-      background: rgba(0, 243, 255, 0.18);
-    }
-
-    .top-icon-btn.locked-active {
-      border-color: rgba(0, 243, 255, 0.55);
-      color: var(--cyan);
-      background: rgba(0, 243, 255, 0.12);
-    }
-
-    /* Live Telemetry Strip (Weather + Intel) */
-    .telemetry-strip {
-      border-radius: 16px;
-      padding: 9px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: border-color 0.2s, transform 0.15s;
-    }
-
-    .telemetry-strip:active { transform: scale(0.98); }
-
-    .tele-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    .tele-right {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--cyan);
-      letter-spacing: 0.6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Central Liquid AI Hub */
-    .ai-hub {
-      border-radius: 26px;
-      padding: 15px 16px 17px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .ai-hub::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 15%;
-      right: 15%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.8), transparent);
-    }
-
-    .hub-top-controls {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brain-badge {
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      padding: 4px 8px;
-      border-radius: 10px;
-      background: rgba(0, 243, 255, 0.08);
-      border: 1px solid rgba(0, 243, 255, 0.28);
-      color: var(--cyan);
-    }
-
-    .hub-pills-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .voice-toggle-pill {
-      font-size: 0.64rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #94a3b8;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .voice-toggle-pill.on {
-      background: rgba(255, 0, 127, 0.16);
-      border-color: rgba(255, 0, 127, 0.45);
-      color: #ff79c6;
-    }
-
-    .voice-toggle-pill.sfx-on {
-      background: rgba(0, 243, 255, 0.14);
-      border-color: rgba(0, 243, 255, 0.45);
-      color: var(--cyan);
-    }
-
-    .liquid-orb {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      position: relative;
-      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.85) 0%, rgba(0, 243, 255, 0.65) 22%, rgba(124, 58, 237, 0.75) 62%, rgba(255, 0, 127, 0.85) 100%);
-      box-shadow:
-        0 10px 28px rgba(0, 243, 255, 0.35),
-        0 0 22px rgba(255, 0, 127, 0.28),
-        inset 0 -6px 14px rgba(0, 0, 0, 0.55),
-        inset 0 2px 6px rgba(255, 255, 255, 0.85);
-      animation: morphOrb 6s infinite alternate ease-in-out;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      cursor: pointer;
-    }
-
-    .liquid-orb.listening {
-      transform: scale(1.16);
-      animation: orbListen 0.75s infinite alternate ease-in-out;
-    }
-
-    .liquid-orb.thinking {
-      animation: orbThink 0.9s infinite linear;
-      box-shadow: 0 0 36px rgba(0, 243, 255, 0.85), 0 0 24px rgba(124, 58, 237, 0.75);
-    }
-
-    .liquid-orb.speaking {
-      animation: orbSpeak 0.42s infinite alternate ease-in-out;
-    }
-
-    @keyframes orbListen {
-      0% { box-shadow: 0 0 20px rgba(255, 0, 127, 0.6), 0 0 0 0 rgba(255, 0, 127, 0.45); }
-      100% { box-shadow: 0 0 42px rgba(255, 0, 127, 0.95), 0 0 0 14px rgba(255, 0, 127, 0); }
-    }
-
-    @keyframes orbThink {
-      0% { transform: rotate(0deg) scale(1.08); }
-      50% { transform: rotate(180deg) scale(1.14); }
-      100% { transform: rotate(360deg) scale(1.08); }
-    }
-
-    @keyframes orbSpeak {
-      0% { transform: scale(1.04); box-shadow: 0 0 22px rgba(0, 243, 255, 0.6); }
-      100% { transform: scale(1.16); box-shadow: 0 0 38px rgba(0, 243, 255, 0.95), 0 0 22px rgba(255, 0, 127, 0.55); }
-    }
-
-    @keyframes morphOrb {
-      0% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; }
-      50% { border-radius: 54% 46% 48% 52% / 47% 53% 47% 53%; }
-      100% { border-radius: 47% 53% 52% 48% / 53% 47% 52% 48%; }
-    }
-
-    .ai-output {
-      width: 100%;
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      text-align: center;
-      min-height: 24px;
-      max-height: 115px;
-      overflow-y: auto;
-      line-height: 1.48;
-      padding: 2px 6px;
-      white-space: pre-wrap;
-    }
-
-    .ai-input-group {
-      width: 100%;
-      display: flex;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .glass-input {
-      flex: 1;
-      width: 100%;
-      background: rgba(4, 6, 14, 0.55);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 11px 14px;
-      color: #ffffff;
-      font-size: 0.88rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .glass-input:focus {
-      border-color: rgba(0, 243, 255, 0.65);
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.2);
-    }
-
-    .glass-textarea {
-      width: 100%;
-      background: rgba(4, 6, 14, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 11px 14px;
-      color: #ffffff;
-      font-size: 0.84rem;
-      outline: none;
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    .glass-textarea:focus { border-color: rgba(0, 243, 255, 0.65); }
-
-    .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease, background 0.2s;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:active { transform: scale(0.92); }
-
-    .mic-btn {
-      background: linear-gradient(145deg, rgba(255, 0, 127, 0.25), rgba(255, 0, 127, 0.08));
-      border-color: rgba(255, 0, 127, 0.5);
-      color: #ff79c6;
-    }
-
-    .mic-btn.recording {
-      background: var(--magenta);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(255, 0, 127, 0.75);
-    }
-
-    .send-btn {
-      background: linear-gradient(135deg, rgba(0, 243, 255, 0.9), rgba(14, 165, 233, 0.9));
-      border-color: rgba(255, 255, 255, 0.5);
-      color: #04050c;
-      box-shadow: 0 4px 16px rgba(0, 243, 255, 0.35);
-    }
-
-    /* Dashboard Liquid Glass Grid */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .glass-card {
-      border-radius: 22px;
-      padding: 15px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      cursor: pointer;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .glass-card:active { transform: scale(0.95); }
-    .glass-card.cyan-tint:active { border-color: rgba(0, 243, 255, 0.55); }
-    .glass-card.pink-tint:active { border-color: rgba(255, 0, 127, 0.55); }
-
-    .card-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .svg-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
-    }
-
-    .cyan-tint .svg-badge {
-      color: var(--cyan);
-      background: rgba(0, 243, 255, 0.08);
-      border-color: rgba(0, 243, 255, 0.28);
-    }
-
-    .pink-tint .svg-badge {
-      color: #ff4da6;
-      background: rgba(255, 0, 127, 0.08);
-      border-color: rgba(255, 0, 127, 0.28);
-    }
-
-    .card-count {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #cbd5e1;
-    }
-
-    .glass-card h3 {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #ffffff;
-      margin-top: 2px;
-    }
-
-    .glass-card p {
-      font-size: 0.72rem;
-      color: #94a3b8;
-    }
-
-    /* =========================================
-       LIQUID GLASS MASTER PIN LOCK SCREEN
-       ========================================= */
-    .pin-lock-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      background: rgba(3, 5, 12, 0.86);
-      backdrop-filter: blur(34px) saturate(185%);
-      -webkit-backdrop-filter: blur(34px) saturate(185%);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-    }
-
-    .pin-lock-overlay.active {
-      display: flex;
-      animation: fadeBackdrop 0.25s ease forwards;
-    }
-
-    .pin-card {
-      width: 100%;
-      max-width: 340px;
-      border-radius: 30px;
-      padding: 28px 22px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(12, 16, 30, 0.75) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-top-color: rgba(255, 255, 255, 0.48);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .pin-card.shake {
-      animation: shakeCard 0.36s ease;
-      border-color: rgba(244, 63, 94, 0.75);
-    }
-
-    @keyframes shakeCard {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-10px); }
-      50% { transform: translateX(10px); }
-      75% { transform: translateX(-6px); }
-    }
-
-    .pin-shield-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 18px;
-      background: rgba(0, 243, 255, 0.12);
-      border: 1px solid rgba(0, 243, 255, 0.4);
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 24px rgba(0, 243, 255, 0.25);
-    }
-
-    .pin-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: #ffffff;
-    }
-
-    .pin-sub {
-      font-size: 0.76rem;
-      color: #94a3b8;
-      text-align: center;
-      margin-top: -8px;
-    }
-
-    .pin-dots {
-      display: flex;
-      gap: 14px;
-      margin: 6px 0;
-    }
-
-    .pin-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.06);
-      transition: all 0.18s ease;
-    }
-
-    .pin-dot.filled {
-      background: var(--cyan);
-      border-color: #ffffff;
-      box-shadow: 0 0 12px var(--cyan);
-      transform: scale(1.15);
-    }
-
-    .pin-keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      width: 100%;
-      margin-top: 4px;
-    }
-
-    .pin-key {
-      height: 54px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-top-color: rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      font-size: 1.25rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s, background 0.15s;
-    }
-
-    .pin-key:active {
-      transform: scale(0.92);
-      background: rgba(0, 243, 255, 0.22);
-      border-color: var(--cyan);
-    }
-
-    .pin-key.muted {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    /* =========================================
-       LIQUID GLASS FLOATING POPUP MODAL
-       ========================================= */
-    .popup-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(2, 4, 10, 0.65);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      display: none;
-      justify-content: center;
-      align-items: flex-end;
-      padding: 12px;
-    }
-
-    .popup-backdrop.open {
-      display: flex;
-      animation: fadeBackdrop 0.22s ease forwards;
-    }
-
-    @keyframes fadeBackdrop {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .liquid-popup-sheet {
-      width: 100%;
-      max-width: 480px;
-      height: 92vh;
-      border-radius: 28px;
-      background: var(--glass-popup);
-      backdrop-filter: blur(30px) saturate(180%);
-      -webkit-backdrop-filter: blur(30px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-top-color: rgba(255, 255, 255, 0.42);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: popLiquid 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes popLiquid {
-      from { transform: translateY(45px) scale(0.95); opacity: 0; }
-      to { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
-    .popup-grabber {
-      width: 40px;
-      height: 4px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.25);
-      margin: 10px auto 4px;
-      flex-shrink: 0;
-    }
-
-    .popup-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 16px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      flex-shrink: 0;
-    }
-
-    .popup-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-    }
-
-    .close-glass-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .close-glass-btn:active {
-      background: rgba(255, 0, 127, 0.25);
-      border-color: var(--magenta);
-    }
-
-    .popup-scroll-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px 38px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Glass Sub-Panels & Buttons */
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-top-color: rgba(255, 255, 255, 0.22);
-      border-radius: 18px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .row-panel {
-      flex-direction: row;
-      align-items: center;
-    }
-
-    .glass-btn-cyan {
-      background: linear-gradient(135deg, rgba(0, 243, 255, 0.24), rgba(0, 243, 255, 0.08));
-      border: 1px solid rgba(0, 243, 255, 0.55);
-      border-top-color: rgba(255, 255, 255, 0.45);
-      color: #ffffff;
-      border-radius: 13px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 15px rgba(0, 243, 255, 0.15);
-      flex-shrink: 0;
-    }
-
-    .glass-btn-cyan:active { transform: scale(0.95); }
-
-    .glass-btn-pink {
-      background: linear-gradient(135deg, rgba(255, 0, 127, 0.28), rgba(124, 58, 237, 0.18));
-      border: 1px solid rgba(255, 0, 127, 0.55);
-      border-top-color: rgba(255, 255, 255, 0.4);
-      color: #ffffff;
-      border-radius: 13px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .glass-btn-pink:active { transform: scale(0.95); }
-
-    .glass-btn-danger {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(159, 18, 57, 0.22));
-      border: 1px solid rgba(244, 63, 94, 0.65);
-      border-top-color: rgba(255, 255, 255, 0.35);
-      color: #ffe4e6;
-      border-radius: 13px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.22);
-    }
-
-    .glass-btn-danger:active { transform: scale(0.95); }
-
-    .mini-glass-btn {
-      padding: 5px 10px;
-      border-radius: 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .mini-glass-btn.cyan {
-      background: rgba(0, 243, 255, 0.12);
-      border-color: rgba(0, 243, 255, 0.4);
-      color: var(--cyan);
-    }
-
-    .mini-glass-btn.pink {
-      background: rgba(255, 0, 127, 0.14);
-      border-color: rgba(255, 0, 127, 0.45);
-      color: #ff79c6;
-    }
-
-    .mini-glass-btn.del {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.45);
-      color: #fda4af;
-    }
-
-    /* =========================================
-       CRYSTAL LIQUID GLASS MEDIA DECK + BEAT PULSE
-       ========================================= */
-    .nexus-deck {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.095) 0%, rgba(15, 23, 42, 0.65) 55%, rgba(0, 243, 255, 0.06) 100%);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-top-color: rgba(255, 255, 255, 0.52);
-      border-radius: 24px;
-      overflow: hidden;
-      display: none;
-      flex-direction: column;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-      transition: box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-
-    .nexus-deck.active {
-      display: flex;
-      animation: popDeck 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes popDeck {
-      from { transform: scale(0.94) translateY(14px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    .nexus-deck.beat-active {
-      border-color: rgba(0, 243, 255, 0.55);
-      animation: deckBeatBounce 0.52s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
-    }
-
-    @keyframes deckBeatBounce {
-      0% {
-        transform: translateY(0px) scale(1);
-        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 16px rgba(0, 243, 255, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-      }
-      100% {
-        transform: translateY(-3px) scale(1.006);
-        box-shadow: 0 22px 46px rgba(0, 0, 0, 0.72), 0 0 26px rgba(255, 0, 127, 0.26), inset 0 1px 2px rgba(255, 255, 255, 0.5);
-      }
-    }
-
-    .deck-top-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      background: rgba(4, 6, 14, 0.45);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .mode-switch { display: flex; gap: 6px; }
-
-    .mode-pill {
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
-      color: #94a3b8;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .mode-pill.active {
-      background: rgba(0, 243, 255, 0.18);
-      border-color: var(--cyan);
-      color: #ffffff;
-    }
-
-    .viewport-wrapper {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-      background: #04060e;
-      overflow: hidden;
-    }
-
-    .viewport-wrapper.audio-only {
-      padding-top: 0;
-      height: 118px;
-    }
-
-    .viewport-wrapper.audio-only #streamEngineBox {
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-      width: 1px;
-      height: 1px;
-    }
-
-    #streamEngineBox {
-      position: absolute;
-      inset: -12% 0;
-      width: 100%;
-      height: 124%;
-      pointer-events: none;
-      background: #04060e;
-    }
-
-    .player-boot-mask {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      background: radial-gradient(circle at center, rgba(16, 24, 48, 0.92), #04050c 85%);
-      backdrop-filter: blur(18px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-    }
-
-    .player-boot-mask.hidden { opacity: 0; }
-
-    .boot-ring {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid rgba(0, 243, 255, 0.2);
-      border-top-color: var(--cyan);
-      animation: spinRing 0.9s linear infinite;
-    }
-
-    @keyframes spinRing { to { transform: rotate(360deg); } }
-
-    .touch-shield {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .audio-visualizer {
-      display: none;
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: radial-gradient(circle at center, rgba(0, 243, 255, 0.14), rgba(5, 7, 16, 0.94) 75%);
-    }
-
-    .viewport-wrapper.audio-only .audio-visualizer { display: flex; }
-
-    .beat-spectrum-strip {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-      height: 26px;
-      padding: 4px 12px 0;
-      background: rgba(4, 6, 14, 0.32);
-    }
-
-    .beat-bar {
-      flex: 1;
-      max-width: 10px;
-      height: 4px;
-      border-radius: 4px;
-      background: linear-gradient(to top, var(--magenta), var(--cyan));
-      box-shadow: 0 0 8px rgba(0, 243, 255, 0.45);
-      transition: height 0.14s ease-out;
-    }
-
-    .deck-controls {
-      padding: 10px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .deck-track-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .deck-track-sub {
-      font-size: 0.72rem;
-      color: var(--cyan);
-      letter-spacing: 0.5px;
-    }
-
-    .neon-slider {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 5px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.16);
-      outline: none;
-    }
-
-    .neon-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-      cursor: pointer;
-    }
-
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      color: #94a3b8;
-      font-family: monospace;
-      margin-top: 4px;
-    }
-
-    .transport-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .ctrl-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      border-radius: 12px;
-      height: 38px;
-      padding: 0 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ctrl-btn:active { transform: scale(0.92); }
-
-    .play-main-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(0, 243, 255, 0.92), rgba(255, 0, 127, 0.88));
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      color: #04050c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 20px rgba(0, 243, 255, 0.45);
-      cursor: pointer;
-    }
-
-    .play-main-btn:active { transform: scale(0.92); }
-
-    .deck-settings-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .setting-pill {
-      background: rgba(4, 6, 14, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 11px;
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      gap: 6px;
-    }
-
-    .setting-pill button, .setting-pill select {
-      background: rgba(0, 243, 255, 0.14);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      border-radius: 7px;
-      padding: 3px 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .setting-pill button.on {
-      background: var(--magenta);
-      color: #fff;
-      border-color: var(--magenta);
-    }
-
-    /* Tabs & Track Cards */
-    .filter-tabs { display: flex; gap: 8px; }
-
-    .tab-btn {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #94a3b8;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      border-color: rgba(0, 243, 255, 0.55);
-      color: #ffffff;
-      background: rgba(0, 243, 255, 0.14);
-    }
-
-    .track-card {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 15px;
-      padding: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .track-card.playing-now {
-      border-color: var(--cyan);
-      background: rgba(0, 243, 255, 0.08);
-    }
-
-    .track-art {
-      width: 56px;
-      height: 56px;
-      border-radius: 11px;
-      object-fit: cover;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .track-meta {
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .track-title {
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-    }
-
-    .track-artist {
-      font-size: 0.71rem;
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-actions { display: flex; gap: 6px; margin-top: 2px; }
-
-    /* API Vault Cards inside Settings */
-    .api-vault-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .api-vault-card.configured { border-color: rgba(0, 243, 255, 0.35); }
-
-    .api-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .api-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .api-tag {
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.07);
-      color: #94a3b8;
-    }
-
-    .api-tag.live {
-      background: rgba(0, 243, 255, 0.16);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-    }
-
-    .api-desc { font-size: 0.72rem; color: #94a3b8; }
-    .api-input-row { display: flex; gap: 6px; align-items: center; }
-
-    /* Hidden Developer Section */
-    .dev-hidden-zone {
-      margin-top: 52px;
-      padding-top: 18px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .dev-stealth-trigger {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      color: #64748b;
-      font-size: 0.72rem;
-      font-family: monospace;
-      letter-spacing: 1px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .dev-stealth-trigger:active {
-      background: rgba(0, 243, 255, 0.08);
-      color: var(--cyan);
-    }
-
-    .dev-console-box {
-      background: linear-gradient(160deg, rgba(12, 16, 30, 0.85), rgba(24, 10, 28, 0.75));
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      border-top-color: rgba(255, 255, 255, 0.35);
-      border-radius: 20px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-    }
-
-    .dev-patch-card {
-      background: rgba(4, 6, 14, 0.65);
-      border: 1px solid rgba(0, 243, 255, 0.22);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* Standard List Items */
-    .item-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .data-item {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 15px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .item-title {
-      font-weight: 700;
-      color: var(--cyan);
-      font-size: 0.92rem;
-      word-break: break-word;
-    }
-
-    .item-body {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .code-box {
-      background: rgba(4, 6, 14, 0.65);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-family: monospace;
-      font-size: 0.78rem;
-      color: #7dd3fc;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 110px;
-      overflow-y: auto;
-    }
-
-    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
-
-    .target-row {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .target-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      cursor: pointer;
-    }
-
-    .target-check { width: 19px; height: 19px; accent-color: var(--cyan); }
-    .target-done { text-decoration: line-through; color: #64748b; }
-
-    .empty-msg {
-      text-align: center;
-      color: #94a3b8;
-      font-size: 0.82rem;
-      padding: 18px 8px;
-      line-height: 1.5;
-    }
-
-    /* Liquid Glass Toast */
-    .toast {
-      position: fixed;
-      bottom: 26px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: rgba(15, 20, 36, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      color: #ffffff;
-      border: 1px solid rgba(0, 243, 255, 0.5);
-      border-top-color: rgba(255, 255, 255, 0.45);
-      padding: 10px 18px;
-      border-radius: 24px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 600;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEXUS // OS</title>
+<style>
+  :root {
+    --accent: #00e5ff;
+    --accent-rgb: 0, 229, 255;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.14), #060911 55%);
+    --glass: rgba(15, 23, 38, 0.62);
+    --glass-solid: #0d1422;
+    --border: rgba(var(--accent-rgb), 0.25);
+    --text: #e2e8f0;
+    --muted: #7a8ba3;
+    --danger: #ff2a6d;
+    --ok: #00ff9d;
+  }
+
+  /* Optional Lightweight Color Themes */
+  body[data-theme="green"] {
+    --accent: #00ff9d;
+    --accent-rgb: 0, 255, 157;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(0, 255, 157, 0.13), #050c09 55%);
+  }
+  body[data-theme="red"] {
+    --accent: #ff3b5c;
+    --accent-rgb: 255, 59, 92;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(255, 59, 92, 0.14), #0d0609 55%);
+  }
+  body[data-theme="purple"] {
+    --accent: #b86bff;
+    --accent-rgb: 184, 107, 255;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(184, 107, 255, 0.15), #090611 55%);
+  }
+  body[data-theme="gold"] {
+    --accent: #ffbe3b;
+    --accent-rgb: 255, 190, 59;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(255, 190, 59, 0.13), #0c0a05 55%);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  body {
+    background-color: #060911;
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Tuned Zero-Lag Liquid Glass */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transform: translateZ(0);
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .brand { font-weight: bold; font-size: 15px; letter-spacing: 1px; color: var(--accent); }
+  .status-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .icon-btn {
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    width: 33px;
+    height: 33px;
+    border-radius: 9px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .icon-btn:active { background: var(--accent); color: #000; }
+
+  /* Telemetry Strip */
+  .telemetry {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 14px;
+    font-size: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .telemetry span { color: var(--accent); }
+
+  /* Main Container */
+  .container { padding: 13px; max-width: 520px; margin: 0 auto; }
+
+  /* Theme Dots Bar */
+  .theme-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 11px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .dots { display: flex; gap: 8px; }
+  .t-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+  }
+  .t-dot:active { transform: scale(0.9); }
+
+  /* Control Toggles */
+  .toggles {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+  .pill-btn {
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Command Box */
+  .cmd-card {
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 13px;
+  }
+  .ai-output {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    min-height: 54px;
+    max-height: 185px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding: 9px;
+    background: rgba(4, 7, 13, 0.55);
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    user-select: text;
+    white-space: pre-wrap;
+  }
+  .input-row { display: flex; gap: 7px; }
+  .cmd-input {
+    flex: 1;
+    background: rgba(4, 7, 13, 0.65);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 11px;
+    border-radius: 9px;
+    font-size: 13px;
+    outline: none;
+  }
+  .cmd-input:focus { border-color: var(--accent); }
+  .send-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .send-btn:active { opacity: 0.75; }
+
+  /* Module Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mod-card {
+    border-radius: 12px;
+    padding: 13px;
+    cursor: pointer;
+  }
+  .mod-card:active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+  .mod-title { font-size: 12px; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+  .mod-sub { font-size: 10px; color: var(--muted); }
+
+  /* Modals */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: var(--glass-solid);
+    background-image: var(--bg-grad);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+  .field-row { display: flex; gap: 6px; }
+  .field input, .field textarea {
+    flex: 1;
+    background: rgba(4, 7, 13, 0.7);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .save-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* Secret Chat UI */
+  .chat-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg {
+    max-width: 80%;
+    padding: 8px 11px;
+    border-radius: 11px;
+    font-size: 12px;
+    line-height: 1.4;
+    word-break: break-word;
+    user-select: text;
+  }
+  .msg.me {
+    align-self: flex-end;
+    background: rgba(var(--accent-rgb), 0.16);
+    border: 1px solid var(--accent);
+    color: #fff;
+  }
+  .msg.other {
+    align-self: flex-start;
+    background: var(--glass);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .msg-meta { font-size: 9px; color: var(--muted); margin-top: 3px; text-align: right; }
+  .chat-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .rec-btn {
+    background: rgba(255, 42, 109, 0.12);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .rec-btn.recording { background: var(--danger); color: #fff; }
+  audio { height: 30px; width: 195px; margin-top: 4px; }
+
+  /* Lock Screen */
+  .pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 260px;
+    margin: 22px auto 0;
+  }
+  .pin-key {
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 11px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .pin-key:active { background: var(--accent); color: #000; }
+</style>
 </head>
 <body>
-  <!-- Ambient Liquid Mesh Background -->
-  <div class="liquid-bg">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+
+<!-- TOP BAR -->
+<div class="topbar glass">
+  <div class="brand">NEXUS // OS</div>
+  <div class="status-pill" id="topEngineBadge">GROQ 3.3</div>
+  <div style="display:flex;gap:6px;">
+    <button class="icon-btn" onclick="sfx(); lockOS()">🔒</button>
+    <button class="icon-btn" onclick="sfx(); openModal('vaultModal')">⚙️</button>
   </div>
+</div>
 
-  <!-- LIQUID GLASS MASTER PIN LOCK SCREEN -->
-  <div id="pinLockOverlay" class="pin-lock-overlay">
-    <div id="pinCardBox" class="pin-card">
-      <div class="pin-shield-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </div>
-      <div class="pin-title" id="pinModalTitle">NEXUS LOCKED</div>
-      <div class="pin-sub" id="pinModalSub">Enter 4-digit security PIN to access OS</div>
+<!-- TELEMETRY -->
+<div class="telemetry" onclick="sfx(); fetchTelemetry()">
+  <div>WEATHER: <span id="weatherTxt">TAP TO SYNC</span></div>
+  <div>NEWS: <span id="newsTxt">STANDBY</span></div>
+</div>
 
-      <div class="pin-dots">
-        <div class="pin-dot" id="pdot-0"></div>
-        <div class="pin-dot" id="pdot-1"></div>
-        <div class="pin-dot" id="pdot-2"></div>
-        <div class="pin-dot" id="pdot-3"></div>
-      </div>
-
-      <div class="pin-keypad">
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('1')">1</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('2')">2</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('3')">3</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('4')">4</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('5')">5</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('6')">6</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('7')">7</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('8')">8</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('9')">9</button>
-        <button class="pin-key muted" data-sfx="none" id="pinCancelBtn" onclick="cancelPinSetup()">CANCEL</button>
-        <button class="pin-key" data-sfx="none" onclick="pressPinDigit('0')">0</button>
-        <button class="pin-key muted" data-sfx="none" onclick="backspacePin()">DEL</button>
-      </div>
+<!-- MAIN HOME -->
+<div class="container">
+  <!-- Optional Glass Tint Switcher -->
+  <div class="theme-bar glass">
+    <span>GLASS TINT</span>
+    <div class="dots">
+      <div class="t-dot" style="background:#00e5ff;" onclick="setTheme('cyan')"></div>
+      <div class="t-dot" style="background:#00ff9d;" onclick="setTheme('green')"></div>
+      <div class="t-dot" style="background:#ff3b5c;" onclick="setTheme('red')"></div>
+      <div class="t-dot" style="background:#b86bff;" onclick="setTheme('purple')"></div>
+      <div class="t-dot" style="background:#ffbe3b;" onclick="setTheme('gold')"></div>
     </div>
   </div>
 
-  <div class="app-container">
-    <!-- Top Liquid Glass Bar -->
-    <header class="top-bar glass-surface">
-      <div class="logo">NEXUS<span>//OS</span></div>
-      <div class="header-right">
-        <div class="status-pill">
-          <span class="pulse-dot"></span> <span id="osModeLabel">NEURAL READY</span>
-        </div>
-        <button id="lockHeaderBtn" class="top-icon-btn" onclick="handleLockBtnClick()" title="PIN Security Lock">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </button>
-        <button class="top-icon-btn" onclick="openModule('settings')" title="Settings">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- LIVE TELEMETRY & INTEL BAR -->
-    <div class="telemetry-strip glass-surface" onclick="openModule('intel')">
-      <div class="tele-left" id="teleWeatherSummary">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-        <span>Telemetry Standby • Tap for Live Intel</span>
-      </div>
-      <div class="tele-right">
-        <span>INTEL FEED</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </div>
-    </div>
-
-    <!-- Central Neural AI Assistant Hub -->
-    <section class="ai-hub glass-surface">
-      <div class="hub-top-controls">
-        <span class="brain-badge" id="activeBrainBadge">ENGINE: LOCAL CORE</span>
-        <div class="hub-pills-right">
-          <button class="voice-toggle-pill sfx-on" id="sfxToggleBtn" onclick="toggleSfxEngine()">
-            <span id="sfxToggleLabel">SFX ON</span>
-          </button>
-          <button class="voice-toggle-pill on" id="voiceReplyBtn" onclick="toggleVoiceReply()">
-            <span id="voiceReplyLabel">VOICE ON</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="liquid-orb" id="aiOrb" onclick="stopSpeaking()"></div>
-      <div class="ai-output" id="aiOutput">System Online. Command bolein ya type karein — main app, media aur cloud sync control kar sakta hoon.</div>
-      
-      <div class="ai-input-group">
-        <input type="text" id="aiInput" class="glass-input" placeholder="Command Nexus (e.g. Play song, Lock app, Sync)..." autocomplete="off">
-        <button id="micBtn" class="icon-btn mic-btn" title="Voice Input">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
-            <line x1="8" y1="23" x2="16" y2="23"></line>
-          </svg>
-        </button>
-        <button id="sendBtn" class="icon-btn send-btn" title="Execute">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    <!-- Main Dashboard Glass Grid -->
-    <main class="dashboard-grid">
-      <div class="glass-card glass-surface cyan-tint" onclick="openModule('notes')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-          </div>
-          <span class="card-count" id="count-notes">0</span>
-        </div>
-        <h3>Secure Notes</h3>
-        <p>Encrypted local logs</p>
-      </div>
-
-      <div class="glass-card glass-surface pink-tint" onclick="openModule('media')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-          </div>
-          <span class="card-count" id="count-media">0</span>
-        </div>
-        <h3>NEXUS Media</h3>
-        <p>Stream & Beat Deck</p>
-      </div>
-
-      <div class="glass-card glass-surface cyan-tint" onclick="openModule('passwords')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-          </div>
-          <span class="card-count" id="count-passwords">0</span>
-        </div>
-        <h3>Key Vault</h3>
-        <p>Offline credentials</p>
-      </div>
-
-      <div class="glass-card glass-surface pink-tint" onclick="openModule('snippets')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 18 22 12 16 6"></polyline>
-              <polyline points="8 6 2 12 8 18"></polyline>
-            </svg>
-          </div>
-          <span class="card-count" id="count-snippets">0</span>
-        </div>
-        <h3>Snippets</h3>
-        <p>Code & shell scripts</p>
-      </div>
-
-      <div class="glass-card glass-surface cyan-tint" onclick="openModule('targets')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <circle cx="12" cy="12" r="6"></circle>
-              <circle cx="12" cy="12" r="2"></circle>
-            </svg>
-          </div>
-          <span class="card-count" id="count-targets">0/0</span>
-        </div>
-        <h3>Daily Targets</h3>
-        <p>Objective tracker</p>
-      </div>
-
-      <div class="glass-card glass-surface pink-tint" onclick="openModule('backup')">
-        <div class="card-top-row">
-          <div class="svg-badge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-            </svg>
-          </div>
-          <span class="card-count" id="cloudSyncBadge">CLOUD</span>
-        </div>
-        <h3>Cloud & Backup</h3>
-        <p>GitHub Sync & JSON</p>
-      </div>
-    </main>
-
-    <!-- Persistent Live Developer Stage -->
-    <div id="nexus-dev-stage"></div>
+  <div class="toggles">
+    <div class="pill-btn glass active" id="engineBtn" onclick="sfx(); toggleEngine()">BRAIN: GROQ 3.3</div>
+    <div class="pill-btn glass active" id="sfxBtn" onclick="toggleSfx()">SFX: SHARP</div>
+    <div class="pill-btn glass" id="ttsBtn" onclick="sfx(); toggleTts()">VOICE: OFF</div>
   </div>
 
-  <!-- Liquid Glass Floating Popup Overlay -->
-  <div id="popupBackdrop" class="popup-backdrop" onclick="handleBackdropClick(event)">
-    <div class="liquid-popup-sheet">
-      <div class="popup-grabber"></div>
-      <div class="popup-header">
-        <div class="popup-title-wrap" id="modalTitle">MODULE</div>
-        <button class="close-glass-btn" onclick="closeModule()" title="Close">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div id="modalBody" class="popup-scroll-body"></div>
+  <div class="cmd-card glass">
+    <div class="ai-output" id="aiOut">SYSTEM ONLINE. GROQ 3.3 & GEMINI 3.5 ENGINES READY.</div>
+    <div class="input-row">
+      <input type="text" class="cmd-input" id="cmdInput" placeholder="Command type karein..." onkeydown="if(event.key==='Enter') runCommand()">
+      <button class="icon-btn" onclick="sfx(); startVoiceCmd()">🎤</button>
+      <button class="send-btn" onclick="sfx(); runCommand()">➤</button>
     </div>
   </div>
 
-  <!-- Liquid Glass Toast -->
-  <div id="toast" class="toast"></div>
+  <div class="grid">
+    <div class="mod-card glass" onclick="sfx(); openModal('notesModal')">
+      <div class="mod-title">SECURE NOTES</div>
+      <div class="mod-sub">Offline Local Logs</div>
+    </div>
+    <div class="mod-card glass" onclick="sfx(); openModal('mediaModal')">
+      <div class="mod-title">NEXUS MEDIA</div>
+      <div class="mod-sub">YouTube v3 Stream</div>
+    </div>
+    <div class="mod-card glass" onclick="sfx(); openModal('tasksModal')">
+      <div class="mod-title">DAILY TARGETS</div>
+      <div class="mod-sub">Objective Tracker</div>
+    </div>
+    <div class="mod-card glass" onclick="sfx(); fetchTelemetry()">
+      <div class="mod-title">INTEL FEED</div>
+      <div class="mod-sub">Weather & Headlines</div>
+    </div>
+  </div>
+</div>
 
-  <!-- Background Stream Controller -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+<!-- LOCK SCREEN -->
+<div class="modal hidden" id="lockModal" style="justify-content:center;text-align:center;padding:20px;">
+  <div style="color:var(--accent);font-size:18px;font-weight:bold;margin-bottom:8px;">NEXUS LOCKED</div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">4-DIGIT PIN ENTER KAREIN</div>
+  <div id="pinDots" style="font-size:22px;letter-spacing:8px;color:var(--accent);height:28px;">----</div>
+  <div class="pin-grid">
+    <div class="pin-key glass" onclick="pinPress('1')">1</div>
+    <div class="pin-key glass" onclick="pinPress('2')">2</div>
+    <div class="pin-key glass" onclick="pinPress('3')">3</div>
+    <div class="pin-key glass" onclick="pinPress('4')">4</div>
+    <div class="pin-key glass" onclick="pinPress('5')">5</div>
+    <div class="pin-key glass" onclick="pinPress('6')">6</div>
+    <div class="pin-key glass" onclick="pinPress('7')">7</div>
+    <div class="pin-key glass" onclick="pinPress('8')">8</div>
+    <div class="pin-key glass" onclick="pinPress('9')">9</div>
+    <div class="pin-key glass" onclick="pinPress('C')" style="color:var(--danger)">C</div>
+    <div class="pin-key glass" onclick="pinPress('0')">0</div>
+    <div class="pin-key glass" onclick="pinPress('OK')" style="color:var(--ok)">OK</div>
+  </div>
+</div>
 
-  <script>
-    // Dynamic PWA Manifest Injection
-    (function injectPWAManifest() {
-      const manifest = {
-        name: "NEXUS Personal OS",
-        short_name: "NEXUS OS",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#04050c",
-        theme_color: "#04050c",
-        icons: [{
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2304050c'/%3E%3Ccircle cx='256' cy='256' r='155' fill='none' stroke='%2300f3ff' stroke-width='26'/%3E%3Ccircle cx='256' cy='256' r='70' fill='%23ff007f'/%3E%3C/svg%3E",
-          sizes: "512x512",
-          type: "image/svg+xml"
-        }]
-      };
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-      document.head.appendChild(link);
-    })();
+<!-- API VAULT & SETTINGS -->
+<div class="modal hidden" id="vaultModal">
+  <div class="modal-head glass">
+    <span style="color:var(--accent);font-weight:bold;">API VAULT & SECURITY</span>
+    <button class="icon-btn" onclick="sfx(); closeModal('vaultModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>GROQ API KEY (LLAMA 3.3)</label>
+      <div class="field-row">
+        <input type="password" id="k_groq" placeholder="gsk_...">
+        <button class="icon-btn" onclick="toggleVis('k_groq')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_groq')">SAVE</button>
+      </div>
+    </div>
 
-    const DB_KEY = 'nexus_os_db_v7';
-    const PREV_DB_KEYS = ['nexus_os_db_v6', 'nexus_os_db_v5', 'nexus_os_db_v4', 'nexus_os_db_v3', 'nexus_os_db_v2'];
+    <div class="field">
+      <label>GOOGLE GEMINI API KEY (GEMINI 3.5)</label>
+      <div class="field-row">
+        <input type="password" id="k_gemini" placeholder="AIza...">
+        <button class="icon-btn" onclick="toggleVis('k_gemini')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_gemini')">SAVE</button>
+      </div>
+    </div>
 
-    const API_REGISTRY = [
-      { id: 'youtube', name: 'YouTube Data API v3', desc: 'Online music & video stream search engine', placeholder: 'AIzaSy...' },
-      { id: 'gemini', name: 'Google Gemini API', desc: 'Primary neural reasoning & multimodal brain', placeholder: 'AIzaSy...' },
-      { id: 'groq', name: 'Groq LPU Inference API', desc: 'Ultra-fast real-time voice & chat responses', placeholder: 'gsk_...' },
-      { id: 'openai', name: 'OpenAI GPT API', desc: 'Secondary cloud intelligence fallback', placeholder: 'sk-...' },
-      { id: 'elevenlabs', name: 'ElevenLabs Voice API', desc: 'High-realism neural text-to-speech voice', placeholder: 'el_...' },
-      { id: 'weather', name: 'OpenWeather Telemetry API', desc: 'Live local weather & atmospheric alerts', placeholder: 'Enter API Key...' },
-      { id: 'news', name: 'GNews / NewsData API', desc: 'Real-time world & tech intelligence feed', placeholder: 'Enter API Key...' },
-      { id: 'webhook', name: 'Automation Webhook URL', desc: 'Trigger external device or server actions', placeholder: 'https://...' },
-      { id: 'github', name: 'Encrypted Cloud Sync Token', desc: 'GitHub PAT (gist scope) for cloud backup', placeholder: 'ghp_...' }
-    ];
+    <div class="field">
+      <label>FIREBASE REALTIME DB URL (SECRET CHAT)</label>
+      <div class="field-row">
+        <input type="text" id="k_firebase" placeholder="https://your-app-default-rtdb.firebaseio.com">
+        <button class="save-btn" onclick="saveKey('k_firebase')">SAVE</button>
+      </div>
+    </div>
 
-    function loadInitialDB() {
-      let current = JSON.parse(localStorage.getItem(DB_KEY));
-      if (!current) {
-        let legacy = null;
-        for (const k of PREV_DB_KEYS) {
-          const raw = localStorage.getItem(k);
-          if (raw) { legacy = JSON.parse(raw); break; }
-        }
-        current = {
-          notes: legacy ? (legacy.notes || []) : [],
-          passwords: legacy ? (legacy.passwords || []) : [],
-          snippets: legacy ? (legacy.snippets || []) : [],
-          targets: legacy ? (legacy.targets || []) : [],
-          ytSaved: legacy ? (legacy.ytSaved || []) : [],
-          apis: legacy && legacy.apis ? legacy.apis : { youtube: legacy ? (legacy.ytApiKey || '') : '' },
-          devPatches: legacy ? (legacy.devPatches || []) : [],
-          voiceReply: legacy && typeof legacy.voiceReply === 'boolean' ? legacy.voiceReply : true,
-          sfxEnabled: true,
-          security: legacy && legacy.security ? legacy.security : { pin: '' },
-          weatherCity: legacy && legacy.weatherCity ? legacy.weatherCity : 'Champawat',
-          cloudGistId: legacy && legacy.cloudGistId ? legacy.cloudGistId : ''
-        };
-      }
-      current.apis = current.apis || {};
-      current.ytSaved = current.ytSaved || [];
-      current.devPatches = current.devPatches || [];
-      current.security = current.security || { pin: '' };
-      current.weatherCity = current.weatherCity || 'Champawat';
-      current.cloudGistId = current.cloudGistId || '';
-      if (typeof current.voiceReply !== 'boolean') current.voiceReply = true;
-      if (typeof current.sfxEnabled !== 'boolean') current.sfxEnabled = true;
-      return current;
+    <div class="field">
+      <label>SECRET CHAT TRIGGER WORD & YOUR ALIAS</label>
+      <div class="field-row">
+        <input type="text" id="k_trigger" placeholder="Trigger (default: ghost)">
+        <input type="text" id="k_alias" placeholder="Your Alias (e.g. Z99)">
+        <button class="save-btn" onclick="saveChatCfg()">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>YOUTUBE DATA API V3 KEY</label>
+      <div class="field-row">
+        <input type="password" id="k_yt" placeholder="AIza...">
+        <button class="icon-btn" onclick="toggleVis('k_yt')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_yt')">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>OPENAI GPT-4O-MINI KEY</label>
+      <div class="field-row">
+        <input type="password" id="k_openai" placeholder="sk-...">
+        <button class="icon-btn" onclick="toggleVis('k_openai')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_openai')">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>OPENWEATHER API KEY</label>
+      <div class="field-row">
+        <input type="password" id="k_weather" placeholder="Weather API Key">
+        <button class="icon-btn" onclick="toggleVis('k_weather')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_weather')">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>GNEWS API KEY</label>
+      <div class="field-row">
+        <input type="password" id="k_news" placeholder="GNews API Key">
+        <button class="icon-btn" onclick="toggleVis('k_news')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_news')">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>ELEVENLABS VOICE API KEY</label>
+      <div class="field-row">
+        <input type="password" id="k_eleven" placeholder="ElevenLabs Key">
+        <button class="icon-btn" onclick="toggleVis('k_eleven')">👁</button>
+        <button class="save-btn" onclick="saveKey('k_eleven')">SAVE</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>MASTER 4-DIGIT PIN (EMPTY = NO LOCK)</label>
+      <div class="field-row">
+        <input type="number" id="k_pin" placeholder="e.g. 2580">
+        <button class="save-btn" onclick="saveKey('k_pin')">SET PIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN SECRET CHAT MODAL -->
+<div class="modal hidden" id="chatModal">
+  <div class="modal-head glass">
+    <span style="color:var(--accent);font-weight:bold;">🔒 SHADOW CHANNEL</span>
+    <div style="display:flex;gap:6px;">
+      <button class="icon-btn" style="color:var(--danger);width:auto;padding:0 8px;font-size:11px;" onclick="sfx(); wipeChat()">WIPE ALL</button>
+      <button class="icon-btn" onclick="sfx(); closeChat()">✕</button>
+    </div>
+  </div>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="chat-bar glass">
+    <input type="text" class="cmd-input" id="chatInput" placeholder="Secret message..." onkeydown="if(event.key==='Enter') sendSecretText()">
+    <button class="rec-btn" id="recBtn" onclick="toggleVoiceNote()">🎙 REC</button>
+    <button class="send-btn" onclick="sfx(); sendSecretText()">➤</button>
+  </div>
+</div>
+
+<!-- SECURE NOTES MODAL -->
+<div class="modal hidden" id="notesModal">
+  <div class="modal-head glass">
+    <span style="color:var(--accent);font-weight:bold;">SECURE NOTES</span>
+    <button class="icon-btn" onclick="sfx(); closeModal('notesModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <textarea id="notesArea" style="width:100%;height:70vh;background:rgba(4,7,13,0.7);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:9px;" placeholder="Yahan private notes likhein..."></textarea>
+    <button class="save-btn" style="width:100%;padding:12px;margin-top:10px;" onclick="sfx(); localStorage.setItem('nx_notes', document.getElementById('notesArea').value); alert('Saved!')">SAVE NOTES</button>
+  </div>
+</div>
+
+<!-- NEXUS MEDIA MODAL -->
+<div class="modal hidden" id="mediaModal">
+  <div class="modal-head glass">
+    <span style="color:var(--accent);font-weight:bold;">NEXUS MEDIA (YT V3)</span>
+    <button class="icon-btn" onclick="sfx(); closeModal('mediaModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="input-row" style="margin-bottom:12px;">
+      <input type="text" class="cmd-input" id="ytQuery" placeholder="Song ya video search karein...">
+      <button class="send-btn" onclick="sfx(); searchYT()">SEARCH</button>
+    </div>
+    <div id="ytPlayer" style="margin-bottom:12px;"></div>
+    <div id="ytResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- DAILY TARGETS MODAL -->
+<div class="modal hidden" id="tasksModal">
+  <div class="modal-head glass">
+    <span style="color:var(--accent);font-weight:bold;">DAILY TARGETS</span>
+    <button class="icon-btn" onclick="sfx(); closeModal('tasksModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="input-row" style="margin-bottom:12px;">
+      <input type="text" class="cmd-input" id="taskInput" placeholder="Naya target add karein...">
+      <button class="send-btn" onclick="sfx(); addTask()">+</button>
+    </div>
+    <div id="taskList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<script>
+  // --- 1. SHARP HACKER MICRO-SFX + HAPTIC VIBRATION ---
+  let audioCtx = null;
+  let sfxEnabled = true;
+  let ttsEnabled = false;
+  const engines = ['groq', 'gemini', 'openai'];
+  let engineIdx = 0;
+
+  function sfx(freq = 2300, dur = 0.02) {
+    if (navigator.vibrate) navigator.vibrate(11);
+    if (!sfxEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.38, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(0.028, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function setTheme(t) {
+    sfx(2500, 0.02);
+    if (t === 'cyan') document.body.removeAttribute('data-theme');
+    else document.body.setAttribute('data-theme', t);
+    localStorage.setItem('nx_theme', t);
+  }
+
+  function toggleSfx() {
+    sfxEnabled = !sfxEnabled;
+    document.getElementById('sfxBtn').innerText = sfxEnabled ? 'SFX: SHARP' : 'SFX: OFF';
+    document.getElementById('sfxBtn').classList.toggle('active', sfxEnabled);
+    if (sfxEnabled) sfx();
+  }
+
+  function toggleTts() {
+    ttsEnabled = !ttsEnabled;
+    document.getElementById('ttsBtn').innerText = ttsEnabled ? 'VOICE: ON' : 'VOICE: OFF';
+    document.getElementById('ttsBtn').classList.toggle('active', ttsEnabled);
+  }
+
+  function toggleEngine() {
+    engineIdx = (engineIdx + 1) % engines.length;
+    const labels = { groq: 'GROQ 3.3', gemini: 'GEMINI 3.5', openai: 'GPT-4O' };
+    const active = engines[engineIdx];
+    document.getElementById('engineBtn').innerText = 'BRAIN: ' + labels[active];
+    document.getElementById('topEngineBadge').innerText = labels[active];
+    localStorage.setItem('nx_engine', active);
+  }
+
+  // --- 2. STORAGE & VAULT INIT ---
+  const keysList = ['k_groq', 'k_gemini', 'k_firebase', 'k_trigger', 'k_alias', 'k_yt', 'k_openai', 'k_weather', 'k_news', 'k_eleven', 'k_pin'];
+  window.onload = () => {
+    const savedTheme = localStorage.getItem('nx_theme');
+    if (savedTheme && savedTheme !== 'cyan') document.body.setAttribute('data-theme', savedTheme);
+    
+    const savedEng = localStorage.getItem('nx_engine');
+    if (savedEng && engines.includes(savedEng)) {
+      engineIdx = engines.indexOf(savedEng);
+      const labels = { groq: 'GROQ 3.3', gemini: 'GEMINI 3.5', openai: 'GPT-4O' };
+      document.getElementById('engineBtn').innerText = 'BRAIN: ' + labels[savedEng];
+      document.getElementById('topEngineBadge').innerText = labels[savedEng];
     }
 
-    let db = loadInitialDB();
-
-    // ==========================================
-    // NEXUS TACTILE SYNTH AUDIO ENGINE (SFX)
-    // ==========================================
-    const NexusSFX = (function() {
-      let ctx = null;
-
-      function ensureContext() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        return ctx;
-      }
-
-      // Crisp mechanical + cybernetic noise transient for coding key feel
-      function triggerClickBurst(audioCtx, now, freqStart, freqEnd, duration, gainPeak) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freqStart, now);
-        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
-
-        gain.gain.setValueAtTime(gainPeak, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      }
-
-      function play(type, extra = 0) {
-        if (!db.sfxEnabled) return;
-        const audioCtx = ensureContext();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-
-        if (type === 'tap') {
-          // Crisp Liquid Glass + Mechanical Micro-Tap
-          triggerClickBurst(audioCtx, now, 1250, 420, 0.032, 0.14);
-        } else if (type === 'key') {
-          // Coding Keyboard Mechanical Switch Tick
-          const pitchJitter = 1 + (Math.random() * 0.12 - 0.06);
-          triggerClickBurst(audioCtx, now, 1650 * pitchJitter, 580 * pitchJitter, 0.022, 0.11);
-        } else if (type === 'pinDigit') {
-          // Distinct Futuristic Vault Keypad Tone (Harmonic Pitch per Digit)
-          const digitNum = parseInt(extra, 10) || 0;
-          const baseFreq = 520 + (digitNum * 48);
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(baseFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.18, now + 0.075);
-
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } else if (type === 'pinBack') {
-          // Soft Low Thud for PIN Delete / Cancel
-          triggerClickBurst(audioCtx, now, 340, 150, 0.055, 0.15);
-        } else if (type === 'pinSuccess') {
-          // Rising 3-Note Cybernetic Unlock Chime
-          [587.33, 880, 1174.66].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const t = now + idx * 0.065;
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(0.16, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(t);
-            osc.stop(t + 0.19);
-          });
-        } else if (type === 'pinError') {
-          // Double Low Buzz for Wrong PIN
-          [170, 135].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            const t = now + idx * 0.11;
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(0.15, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(t);
-            osc.stop(t + 0.11);
-          });
-        } else if (type === 'popupOpen') {
-          // Subtle Upward Liquid Glass Sweep
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
-          gain.gain.setValueAtTime(0.1, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.1);
-        } else if (type === 'popupClose') {
-          // Subtle Downward Glass Sweep
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(640, now);
-          osc.frequency.exponentialRampToValueAtTime(260, now + 0.08);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        }
-      }
-
-      return { play, ensureContext };
-    })();
-
-    // Global Tactile Listeners (All buttons, cards & coding keystrokes)
-    document.addEventListener('pointerdown', (e) => {
-      NexusSFX.ensureContext();
-      const target = e.target.closest('button, .glass-card, .telemetry-strip, .tab-btn, .track-art, .track-title, .dev-stealth-trigger, .target-left, .liquid-orb');
-      if (!target) return;
-      if (target.getAttribute('data-sfx') === 'none') return;
-      NexusSFX.play('tap');
-    }, { passive: true });
-
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea') {
-        NexusSFX.play('key');
-      }
-    }, { passive: true });
-
-    // Runtime State
-    let streamPlayer = null;
-    let progressTimer = null;
-    let beatTimer = null;
-    let searchResults = [];
-    let mediaTab = 'search';
-    let currentTrack = null;
-    let currentQueue = [];
-    let currentIndex = -1;
-    let isAudioOnly = false;
-    let isLooping = false;
-    let playbackSpeed = 1;
-    let playerVolume = 100;
-    let devDrawerOpen = false;
-    let activeModuleName = null;
-    let activeAudioPlayer = null;
-
-    function saveDB() {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-      updateCounts();
-      updateBrainStatus();
-      updateLockHeaderState();
-    }
-
-    function updateCounts() {
-      document.getElementById('count-notes').textContent = db.notes.length;
-      document.getElementById('count-media').textContent = db.ytSaved.length;
-      document.getElementById('count-passwords').textContent = db.passwords.length;
-      document.getElementById('count-snippets').textContent = db.snippets.length;
-      const done = db.targets.filter(t => t.done).length;
-      document.getElementById('count-targets').textContent = `${done}/${db.targets.length}`;
-      document.getElementById('cloudSyncBadge').textContent = db.apis.github ? 'SYNCED' : 'JSON';
-    }
-
-    function updateBrainStatus() {
-      const badge = document.getElementById('activeBrainBadge');
-      const modeLabel = document.getElementById('osModeLabel');
-      if (db.apis.gemini) {
-        badge.textContent = 'BRAIN: GEMINI NEURAL';
-        modeLabel.textContent = 'AI ONLINE';
-      } else if (db.apis.groq) {
-        badge.textContent = 'BRAIN: GROQ LPU';
-        modeLabel.textContent = 'AI ONLINE';
-      } else if (db.apis.openai) {
-        badge.textContent = 'BRAIN: GPT CORE';
-        modeLabel.textContent = 'AI ONLINE';
-      } else {
-        badge.textContent = 'ENGINE: LOCAL OS';
-        modeLabel.textContent = 'CORE READY';
-      }
-
-      const vBtn = document.getElementById('voiceReplyBtn');
-      const vLbl = document.getElementById('voiceReplyLabel');
-      if (vBtn && vLbl) {
-        vBtn.classList.toggle('on', db.voiceReply);
-        vLbl.textContent = db.voiceReply ? 'VOICE ON' : 'VOICE OFF';
-      }
-
-      const sBtn = document.getElementById('sfxToggleBtn');
-      const sLbl = document.getElementById('sfxToggleLabel');
-      if (sBtn && sLbl) {
-        sBtn.classList.toggle('sfx-on', db.sfxEnabled);
-        sLbl.textContent = db.sfxEnabled ? 'SFX ON' : 'SFX OFF';
-      }
-    }
-
-    function toggleSfxEngine() {
-      db.sfxEnabled = !db.sfxEnabled;
-      saveDB();
-      if (db.sfxEnabled) NexusSFX.play('pinSuccess');
-      showToast(db.sfxEnabled ? 'Tactile SFX Enabled' : 'Tactile SFX Muted');
-    }
-
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function decodeEntities(str) {
-      const txt = document.createElement('textarea');
-      txt.innerHTML = str;
-      return txt.value;
-    }
-
-    function formatTime(sec) {
-      if (!sec || isNaN(sec)) return '00:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    const toast = document.getElementById('toast');
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2400);
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('Copied');
-      }
-    }
-
-    // ==========================================
-    // LIQUID GLASS MASTER PIN LOCK + DISTINCT TONES
-    // ==========================================
-    let pinMode = 'unlock';
-    let pinBuffer = '';
-    let tempSetupPin = '';
-
-    function updateLockHeaderState() {
-      const btn = document.getElementById('lockHeaderBtn');
-      if (!btn) return;
-      btn.classList.toggle('locked-active', Boolean(db.security.pin));
-    }
-
-    function renderPinDots() {
-      for (let i = 0; i < 4; i++) {
-        const dot = document.getElementById(`pdot-${i}`);
-        if (dot) dot.classList.toggle('filled', i < pinBuffer.length);
-      }
-    }
-
-    function openPinScreen(mode) {
-      pinMode = mode;
-      pinBuffer = '';
-      renderPinDots();
-      const overlay = document.getElementById('pinLockOverlay');
-      const title = document.getElementById('pinModalTitle');
-      const sub = document.getElementById('pinModalSub');
-      const cancelBtn = document.getElementById('pinCancelBtn');
-
-      if (mode === 'unlock') {
-        title.textContent = 'NEXUS LOCKED';
-        sub.textContent = 'Enter 4-digit security PIN to unlock OS';
-        cancelBtn.style.visibility = 'hidden';
-      } else if (mode === 'setup1') {
-        title.textContent = 'SET MASTER PIN';
-        sub.textContent = 'Create a new 4-digit security PIN';
-        cancelBtn.style.visibility = 'visible';
-      } else if (mode === 'setup2') {
-        title.textContent = 'CONFIRM PIN';
-        sub.textContent = 'Re-enter your 4-digit PIN to confirm';
-        cancelBtn.style.visibility = 'visible';
-      }
-      overlay.classList.add('active');
-    }
-
-    function handleLockBtnClick() {
-      if (db.security.pin) {
-        openPinScreen('unlock');
-        showToast('NEXUS OS Locked');
-      } else {
-        openPinScreen('setup1');
-      }
-    }
-
-    function cancelPinSetup() {
-      if (pinMode === 'unlock') return;
-      NexusSFX.play('pinBack');
-      pinBuffer = '';
-      tempSetupPin = '';
-      document.getElementById('pinLockOverlay').classList.remove('active');
-    }
-
-    function backspacePin() {
-      NexusSFX.play('pinBack');
-      if (!pinBuffer.length) return;
-      pinBuffer = pinBuffer.slice(0, -1);
-      renderPinDots();
-    }
-
-    function pressPinDigit(digit) {
-      if (pinBuffer.length >= 4) return;
-      NexusSFX.play('pinDigit', digit);
-      pinBuffer += digit;
-      renderPinDots();
-
-      if (pinBuffer.length === 4) {
-        setTimeout(evaluatePinEntry, 150);
-      }
-    }
-
-    function evaluatePinEntry() {
-      const card = document.getElementById('pinCardBox');
-      if (pinMode === 'unlock') {
-        if (pinBuffer === db.security.pin) {
-          NexusSFX.play('pinSuccess');
-          document.getElementById('pinLockOverlay').classList.remove('active');
-          pinBuffer = '';
-          showToast('Access Granted');
-        } else {
-          NexusSFX.play('pinError');
-          card.classList.add('shake');
-          setTimeout(() => card.classList.remove('shake'), 380);
-          pinBuffer = '';
-          renderPinDots();
-          showToast('Incorrect PIN');
-        }
-      } else if (pinMode === 'setup1') {
-        tempSetupPin = pinBuffer;
-        openPinScreen('setup2');
-      } else if (pinMode === 'setup2') {
-        if (pinBuffer === tempSetupPin) {
-          NexusSFX.play('pinSuccess');
-          db.security.pin = pinBuffer;
-          saveDB();
-          document.getElementById('pinLockOverlay').classList.remove('active');
-          pinBuffer = '';
-          tempSetupPin = '';
-          if (activeModuleName === 'settings') renderSettings();
-          showToast('Master PIN Activated');
-        } else {
-          NexusSFX.play('pinError');
-          card.classList.add('shake');
-          setTimeout(() => card.classList.remove('shake'), 380);
-          showToast('PIN did not match. Try again');
-          openPinScreen('setup1');
-        }
-      }
-    }
-
-    function removeMasterPin() {
-      db.security.pin = '';
-      saveDB();
-      if (activeModuleName === 'settings') renderSettings();
-      showToast('Master PIN Removed');
-    }
-
-    // ==========================================
-    // LIVE WEATHER & NEWS INTEL MODULE
-    // ==========================================
-    let cachedWeather = null;
-    let cachedNews = [];
-
-    async function refreshTelemetryBar() {
-      const barEl = document.getElementById('teleWeatherSummary');
-      if (!barEl) return;
-
-      if (!db.apis.weather) {
-        barEl.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-          <span>Live Intel & Weather • Tap to view</span>
-        `;
-        return;
-      }
-
-      try {
-        const city = db.weatherCity || 'Champawat';
-        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${encodeURIComponent(db.apis.weather)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.main) {
-          cachedWeather = data;
-          const temp = Math.round(data.main.temp);
-          const desc = data.weather && data.weather[0] ? data.weather[0].main : '';
-          barEl.innerHTML = `
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
-            <span>${escapeHTML(data.name)}: <b style="color:#00f3ff;">${temp}°C</b> • ${escapeHTML(desc)}</span>
-          `;
-        }
-      } catch (e) {}
-    }
-
-    async function renderIntelModule() {
-      modalTitle.textContent = 'LIVE TELEMETRY & INTEL';
-      modalBody.innerHTML = `
-        <div class="glass-panel row-panel">
-          <input id="teleCityInput" class="glass-input" placeholder="City name (e.g. Champawat)" value="${escapeHTML(db.weatherCity)}">
-          <button class="glass-btn-cyan" onclick="updateWeatherCity()">Update</button>
-        </div>
-
-        <div id="weatherDetailBox" class="glass-panel">
-          <div style="font-size:0.8rem; color:#94a3b8;">Loading atmospheric telemetry...</div>
-        </div>
-
-        <div style="font-size:0.8rem; font-weight:700; color:#00f3ff; letter-spacing:0.8px; margin-top:4px;">LIVE WORLD & TECH INTEL</div>
-        <div id="newsFeedList" class="item-list">
-          <div class="empty-msg">Fetching headlines...</div>
-        </div>
-      `;
-
-      loadWeatherDetails();
-      loadNewsDetails();
-    }
-
-    function updateWeatherCity() {
-      const inp = document.getElementById('teleCityInput');
-      if (!inp || !inp.value.trim()) return;
-      db.weatherCity = inp.value.trim();
-      saveDB();
-      refreshTelemetryBar();
-      loadWeatherDetails();
-      showToast('Location updated: ' + db.weatherCity);
-    }
-
-    async function loadWeatherDetails() {
-      const box = document.getElementById('weatherDetailBox');
-      if (!box) return;
-      if (!db.apis.weather) {
-        box.innerHTML = `
-          <div style="font-size:0.82rem; color:#cbd5e1;">Live weather ke liye Settings mein <b>OpenWeather Telemetry API</b> key link karein.</div>
-          <button class="mini-glass-btn cyan" style="align-self:flex-start;" onclick="openModule('settings')">Link Weather API</button>
-        `;
-        return;
-      }
-
-      try {
-        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(db.weatherCity)}&units=metric&appid=${encodeURIComponent(db.apis.weather)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.cod !== 200) {
-          box.innerHTML = `<div style="font-size:0.82rem; color:#fda4af;">Weather Error: ${escapeHTML(data.message || 'Check API key')}</div>`;
-          return;
-        }
-        cachedWeather = data;
-        refreshTelemetryBar();
-        box.innerHTML = `
-          <div class="item-top">
-            <span class="item-title" style="font-size:1.05rem;">${escapeHTML(data.name)}, ${escapeHTML(data.sys.country || '')}</span>
-            <span style="font-size:1.35rem; font-weight:800; color:#00f3ff;">${Math.round(data.main.temp)}°C</span>
-          </div>
-          <div class="item-body">Condition: ${escapeHTML(data.weather[0].description)} • Humidity: ${data.main.humidity}% • Wind: ${data.wind.speed} m/s</div>
-        `;
-      } catch (e) {
-        box.innerHTML = `<div style="font-size:0.82rem; color:#fda4af;">Network error loading weather.</div>`;
-      }
-    }
-
-    async function loadNewsDetails() {
-      const listEl = document.getElementById('newsFeedList');
-      if (!listEl) return;
-      if (!db.apis.news) {
-        listEl.innerHTML = `
-          <div class="glass-panel">
-            <div style="font-size:0.82rem; color:#cbd5e1;">Live news headlines ke liye Settings mein <b>GNews / NewsData API</b> key link karein.</div>
-            <button class="mini-glass-btn pink" style="align-self:flex-start;" onclick="openModule('settings')">Link News API</button>
-          </div>
-        `;
-        return;
-      }
-
-      try {
-        const url = `https://gnews.io/api/v4/top-headlines?lang=en&max=8&apikey=${encodeURIComponent(db.apis.news)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!data.articles) {
-          listEl.innerHTML = `<div class="empty-msg" style="color:#fda4af;">News API Error: ${escapeHTML(JSON.stringify(data.errors || 'Check API key'))}</div>`;
-          return;
-        }
-        cachedNews = data.articles;
-        listEl.innerHTML = cachedNews.map(art => `
-          <div class="data-item">
-            <div class="item-title" style="font-size:0.86rem;">${escapeHTML(art.title)}</div>
-            <div class="item-body" style="font-size:0.76rem; color:#94a3b8;">${escapeHTML(art.source.name)} • ${escapeHTML((art.description || '').slice(0, 110))}...</div>
-          </div>
-        `).join('');
-      } catch (e) {
-        listEl.innerHTML = `<div class="empty-msg" style="color:#fda4af;">Network error loading news.</div>`;
-      }
-    }
-
-    // ==========================================
-    // PERSISTENT DEVELOPER PATCH ENGINE
-    // ==========================================
-    function executeSinglePatch(patch) {
-      const stage = document.getElementById('nexus-dev-stage');
-      if (!stage) return;
-
-      const wrapper = document.createElement('div');
-      wrapper.setAttribute('data-dev-patch-id', patch.id);
-      const raw = (patch.code || '').trim();
-      if (!raw) return;
-
-      if (raw.includes('<')) {
-        wrapper.innerHTML = raw;
-        const scripts = Array.from(wrapper.querySelectorAll('script'));
-        scripts.forEach(oldScript => {
-          const newScript = document.createElement('script');
-          newScript.textContent = oldScript.textContent;
-          oldScript.parentNode.replaceChild(newScript, oldScript);
-        });
-      } else {
-        const scriptEl = document.createElement('script');
-        scriptEl.textContent = raw;
-        wrapper.appendChild(scriptEl);
-      }
-
-      stage.appendChild(wrapper);
-    }
-
-    function bootAllDevPatches() {
-      const stage = document.getElementById('nexus-dev-stage');
-      if (!stage) return;
-      stage.innerHTML = '';
-      db.devPatches.forEach(patch => {
-        try { executeSinglePatch(patch); } catch (err) {}
-      });
-    }
-
-    function developNewPatch() {
-      const titleInp = document.getElementById('devPatchTitle');
-      const codeInp = document.getElementById('devPatchCode');
-      if (!codeInp) return;
-
-      const code = codeInp.value.trim();
-      if (!code) return showToast('Pehle code paste karein');
-
-      const patchNum = db.devPatches.length + 1;
-      const label = (titleInp && titleInp.value.trim()) ? titleInp.value.trim() : `Build Module #${patchNum}`;
-
-      const newPatch = {
-        id: 'patch_' + Date.now(),
-        label: label,
-        code: code,
-        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-
-      db.devPatches.push(newPatch);
-      saveDB();
-      executeSinglePatch(newPatch);
-      NexusSFX.play('pinSuccess');
-      renderSettings();
-      showToast(`${label} developed & saved!`);
-    }
-
-    function deleteSinglePatch(idx) {
-      db.devPatches.splice(idx, 1);
-      saveDB();
-      bootAllDevPatches();
-      renderSettings();
-      showToast('Patch deleted & state updated');
-    }
-
-    function resetAllDevPatches() {
-      db.devPatches = [];
-      saveDB();
-      const stage = document.getElementById('nexus-dev-stage');
-      if (stage) stage.innerHTML = '';
-      renderSettings();
-      showToast('All developed code deleted & reset!');
-      setTimeout(() => location.reload(), 650);
-    }
-
-    // Popup Navigation
-    const backdrop = document.getElementById('popupBackdrop');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalBody = document.getElementById('modalBody');
-
-    function stopBeatEngine() {
-      if (beatTimer) {
-        clearInterval(beatTimer);
-        beatTimer = null;
-      }
-      const deck = document.getElementById('nexusPlayerDeck');
-      if (deck) deck.classList.remove('beat-active');
-      document.querySelectorAll('.beat-bar').forEach(b => b.style.height = '4px');
-    }
-
-    function startBeatEngine() {
-      stopBeatEngine();
-      const deck = document.getElementById('nexusPlayerDeck');
-      if (deck) deck.classList.add('beat-active');
-
-      beatTimer = setInterval(() => {
-        const bars = document.querySelectorAll('.beat-bar');
-        if (!bars.length) return;
-        const mid = (bars.length - 1) / 2;
-        bars.forEach((bar, i) => {
-          const centerWeight = 1 - (Math.abs(i - mid) / (mid + 1)) * 0.45;
-          const height = Math.max(4, Math.floor((6 + Math.random() * 20) * centerWeight));
-          bar.style.height = height + 'px';
-        });
-      }, 150);
-    }
-
-    function destroyStreamEngine() {
-      stopBeatEngine();
-      if (progressTimer) {
-        clearInterval(progressTimer);
-        progressTimer = null;
-      }
-      if (streamPlayer) {
-        try { streamPlayer.destroy(); } catch (e) {}
-        streamPlayer = null;
-      }
-    }
-
-    function openModule(mod) {
-      NexusSFX.play('popupOpen');
-      activeModuleName = mod;
-      backdrop.classList.add('open');
-      if (mod === 'notes') renderNotes();
-      else if (mod === 'media') renderMediaDeck();
-      else if (mod === 'passwords') renderPasswords();
-      else if (mod === 'snippets') renderSnippets();
-      else if (mod === 'targets') renderTargets();
-      else if (mod === 'backup') renderBackup();
-      else if (mod === 'settings') renderSettings();
-      else if (mod === 'intel') renderIntelModule();
-    }
-
-    function closeModule() {
-      NexusSFX.play('popupClose');
-      destroyStreamEngine();
-      currentTrack = null;
-      activeModuleName = null;
-      backdrop.classList.remove('open');
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target === backdrop) closeModule();
-    }
-
-    // ==========================================
-    // NEURAL AI BRAIN + ELEVENLABS / BROWSER VOICE
-    // ==========================================
-    const aiInput = document.getElementById('aiInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const micBtn = document.getElementById('micBtn');
-    const aiOutput = document.getElementById('aiOutput');
-    const aiOrb = document.getElementById('aiOrb');
-    let conversationHistory = [];
-    let recognition = null;
-    let isListening = false;
-
-    function setOrbState(state) {
-      aiOrb.classList.remove('listening', 'thinking', 'speaking');
-      if (state) aiOrb.classList.add(state);
-    }
-
-    function toggleVoiceReply() {
-      db.voiceReply = !db.voiceReply;
-      saveDB();
-      if (!db.voiceReply) stopSpeaking();
-      showToast(db.voiceReply ? 'Voice output enabled' : 'Voice output muted');
-    }
-
-    function stopSpeaking() {
-      if (activeAudioPlayer) {
-        activeAudioPlayer.pause();
-        activeAudioPlayer = null;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      setOrbState(null);
-    }
-
-    function fallbackBrowserSpeak(cleanText) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'hi-IN';
-      utter.rate = 1.02;
-      utter.pitch = 0.96;
-      utter.onstart = () => setOrbState('speaking');
-      utter.onend = () => setOrbState(null);
-      utter.onerror = () => setOrbState(null);
-      window.speechSynthesis.speak(utter);
-    }
-
-    async function speakText(text) {
-      if (!db.voiceReply || !text) return;
-      stopSpeaking();
-      const clean = text.replace(/[*#_`~]/g, '').trim();
-
-      if (db.apis.elevenlabs) {
-        try {
-          setOrbState('speaking');
-          const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'xi-api-key': db.apis.elevenlabs
-            },
-            body: JSON.stringify({
-              text: clean.slice(0, 400),
-              model_id: 'eleven_multilingual_v2'
-            })
-          });
-          if (!res.ok) throw new Error('ElevenLabs fallback');
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          activeAudioPlayer = new Audio(url);
-          activeAudioPlayer.onended = () => {
-            URL.revokeObjectURL(url);
-            setOrbState(null);
-          };
-          activeAudioPlayer.onerror = () => {
-            setOrbState(null);
-            fallbackBrowserSpeak(clean);
-          };
-          await activeAudioPlayer.play();
-          return;
-        } catch (e) {
-          setOrbState(null);
-        }
-      }
-
-      fallbackBrowserSpeak(clean);
-    }
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRec) {
-      recognition = new SpeechRec();
-      recognition.lang = 'hi-IN';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('recording');
-        setOrbState('listening');
-        aiOutput.textContent = 'Listening... Bol kar command dein.';
-      };
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        aiInput.value = transcript;
-        processCommand(transcript);
-      };
-
-      recognition.onerror = (event) => {
-        isListening = false;
-        micBtn.classList.remove('recording');
-        setOrbState(null);
-        if (event.error === 'not-allowed') {
-          showToast('Mic permission blocked. Browser mein kholein ya type karein.');
-        } else {
-          showToast('Voice error: ' + event.error);
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove('recording');
-        if (aiOrb.classList.contains('listening')) setOrbState(null);
-      };
-    }
-
-    micBtn.addEventListener('click', () => {
-      stopSpeaking();
-      if (!recognition) {
-        showToast('Is WebView mein Voice Input supported nahi hai. Type karein.');
-        aiInput.focus();
-        return;
-      }
-      if (isListening) recognition.stop();
-      else {
-        try { recognition.start(); } catch (e) { showToast('Mic busy hai, dobara tap karein.'); }
-      }
+    keysList.forEach(k => {
+      const v = localStorage.getItem(k);
+      if (v && document.getElementById(k)) document.getElementById(k).value = v;
     });
+    document.getElementById('notesArea').value = localStorage.getItem('nx_notes') || '';
+    renderTasks();
+    if (localStorage.getItem('k_pin')) lockOS();
+  };
 
-    async function triggerWebhookAction(noteText) {
-      if (!db.apis.webhook) return showToast('Webhook URL Settings mein set nahi hai');
+  function saveKey(id) {
+    sfx(2600, 0.025);
+    localStorage.setItem(id, document.getElementById(id).value.trim());
+    alert('Saved!');
+  }
+
+  function saveChatCfg() {
+    sfx(2600, 0.025);
+    localStorage.setItem('k_trigger', document.getElementById('k_trigger').value.trim().toLowerCase() || 'ghost');
+    localStorage.setItem('k_alias', document.getElementById('k_alias').value.trim() || 'NODE-1');
+    alert('Secret Chat Config Saved!');
+  }
+
+  function toggleVis(id) {
+    sfx();
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  // --- 3. PIN LOCK SYSTEM ---
+  let pinBuffer = '';
+  function lockOS() {
+    const savedPin = localStorage.getItem('k_pin');
+    if (!savedPin) return;
+    pinBuffer = '';
+    document.getElementById('pinDots').innerText = '----';
+    openModal('lockModal');
+  }
+  function pinPress(val) {
+    sfx(2400, 0.016);
+    if (val === 'C') { pinBuffer = ''; }
+    else if (val === 'OK') {
+      if (pinBuffer === localStorage.getItem('k_pin')) {
+        closeModal('lockModal');
+        pinBuffer = '';
+      } else {
+        pinBuffer = '';
+        alert('Wrong PIN');
+      }
+    } else if (pinBuffer.length < 4) {
+      pinBuffer += val;
+    }
+    document.getElementById('pinDots').innerText = pinBuffer.padEnd(4, '-');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      closeChat();
+      if (localStorage.getItem('k_pin')) lockOS();
+    }
+  });
+
+  // --- 4. AI ENGINE (GROQ 3.3 + GEMINI 3.5 + OPENAI) ---
+  async function runCommand() {
+    const inp = document.getElementById('cmdInput');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+
+    const trigger = (localStorage.getItem('k_trigger') || 'ghost').toLowerCase();
+    if (q.toLowerCase() === trigger) {
+      openChat();
+      return;
+    }
+
+    const out = document.getElementById('aiOut');
+    const activeEngine = engines[engineIdx];
+    out.innerText = 'PROCESSING [' + activeEngine.toUpperCase() + ']...';
+
+    if (activeEngine === 'groq') {
+      const groqKey = localStorage.getItem('k_groq');
+      if (!groqKey) {
+        out.innerText = 'ERROR: Settings (⚙️) mein GROQ API KEY save karein.';
+        return;
+      }
       try {
-        await fetch(db.apis.webhook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source: 'NEXUS_OS', event: noteText || 'manual_trigger', timestamp: Date.now() })
-        });
-        showToast('Automation Webhook triggered');
-      } catch (e) {
-        showToast('Webhook trigger failed');
-      }
-    }
-
-    function executeOSAction(action, payload) {
-      const act = (action || '').toUpperCase().trim();
-      const val = (payload || '').trim();
-
-      if (act === 'LOCK') {
-        handleLockBtnClick();
-      } else if (act === 'SYNC') {
-        pushGitHubCloudSync();
-      } else if (act === 'WEBHOOK') {
-        triggerWebhookAction(val);
-      } else if (act === 'OPEN') {
-        const map = {
-          notes: 'notes', note: 'notes',
-          media: 'media', youtube: 'media', music: 'media', player: 'media',
-          passwords: 'passwords', password: 'passwords', vault: 'passwords',
-          snippets: 'snippets', snippet: 'snippets', code: 'snippets',
-          targets: 'targets', target: 'targets', tasks: 'targets',
-          backup: 'backup', cloud: 'backup',
-          settings: 'settings', api: 'settings', apis: 'settings',
-          intel: 'intel', weather: 'intel', news: 'intel'
-        };
-        const targetMod = map[val.toLowerCase()];
-        if (targetMod) openModule(targetMod);
-      } else if (act === 'PLAY') {
-        if (!val) return;
-        openModule('media');
-        setTimeout(() => {
-          const inp = document.getElementById('mediaSearchInput');
-          if (inp) inp.value = val;
-          searchMediaStream(true);
-        }, 120);
-      } else if (act === 'MEDIA_CTRL') {
-        const cmd = val.toLowerCase();
-        if (cmd === 'pause' && streamPlayer) streamPlayer.pauseVideo();
-        else if (cmd === 'play' && streamPlayer) streamPlayer.playVideo();
-        else if (cmd === 'next') playNextTrack();
-        else if (cmd === 'prev') playPrevTrack();
-        else if (cmd === 'audio') setDeckMode(true);
-        else if (cmd === 'video') setDeckMode(false);
-      } else if (act === 'TARGET') {
-        if (!val) return;
-        db.targets.unshift({ text: val, done: false });
-        saveDB();
-        if (activeModuleName === 'targets') renderTargets();
-        showToast('Target added: ' + val);
-      } else if (act === 'NOTE') {
-        const parts = val.split('||');
-        const title = (parts[0] || 'Quick Log').trim();
-        const content = (parts[1] || parts[0] || '').trim();
-        if (content) {
-          db.notes.unshift({ title, content, date: Date.now() });
-          saveDB();
-          if (activeModuleName === 'notes') renderNotes();
-          showToast('Note saved: ' + title);
-        }
-      } else if (act === 'SNIPPET') {
-        const parts = val.split('||');
-        const title = (parts[0] || 'AI Snippet').trim();
-        const code = (parts[1] || parts[0] || '').trim();
-        if (code) {
-          db.snippets.unshift({ title, code });
-          saveDB();
-          if (activeModuleName === 'snippets') renderSnippets();
-          showToast('Snippet saved');
-        }
-      }
-    }
-
-    function tryLocalCommand(rawCmd) {
-      const lower = rawCmd.toLowerCase().trim();
-
-      if (lower === 'lock' || lower === 'lock app' || lower === 'lock screen') {
-        executeOSAction('LOCK', '');
-        return db.security.pin ? 'NEXUS OS lock kar diya gaya hai.' : 'Naya 4-digit PIN set karne ke liye keypad khol diya hai.';
-      }
-      if (lower === 'cloud sync' || lower === 'sync backup') {
-        executeOSAction('SYNC', '');
-        return 'Cloud backup sync start kar diya hai.';
-      }
-      if (lower === 'trigger webhook' || lower.startsWith('webhook ')) {
-        executeOSAction('WEBHOOK', rawCmd);
-        return 'Automation webhook signal bhej diya hai.';
-      }
-      if (lower.startsWith('play ') || lower.startsWith('chala ') || lower.startsWith('bajao ')) {
-        const query = rawCmd.replace(/^(play|chala|bajao)\s+/i, '').trim();
-        if (query) {
-          executeOSAction('PLAY', query);
-          return `NEXUS Media Deck mein "${query}" chala raha hoon.`;
-        }
-      }
-      if (/^(add\s+target|new\s+target|target)[:\s]+(.+)/i.test(rawCmd)) {
-        const task = rawCmd.replace(/^(add\s+target|new\s+target|target)[:\s]+/i, '').trim();
-        if (task) {
-          executeOSAction('TARGET', task);
-          return `Daily Target set kar diya gaya hai: "${task}".`;
-        }
-      }
-      if (/^(add\s+note|note)[:\s]+(.+)/i.test(rawCmd)) {
-        const body = rawCmd.replace(/^(add\s+note|note)[:\s]+/i, '').trim();
-        const splitIdx = body.indexOf(':');
-        if (splitIdx > 0) {
-          const t = body.slice(0, splitIdx).trim();
-          const c = body.slice(splitIdx + 1).trim();
-          executeOSAction('NOTE', `${t} || ${c}`);
-          return `Secure Note "${t}" save ho gaya hai.`;
-        } else {
-          executeOSAction('NOTE', `Quick Note || ${body}`);
-          return `Note save kar diya gaya hai.`;
-        }
-      }
-      if (/^(open|kholo)\s+(notes|media|youtube|passwords|vault|snippets|targets|backup|cloud|settings|api|intel|weather|news)/i.test(rawCmd)) {
-        const mod = rawCmd.replace(/^(open|kholo)\s+/i, '').trim();
-        executeOSAction('OPEN', mod);
-        return `${mod.toUpperCase()} module open kar diya hai.`;
-      }
-      if (lower === 'pause' || lower === 'stop music' || lower === 'ruko') {
-        executeOSAction('MEDIA_CTRL', 'pause');
-        return 'Playback pause kar diya hai.';
-      }
-      if (lower === 'resume' || lower === 'continue') {
-        executeOSAction('MEDIA_CTRL', 'play');
-        return 'Playback resume kar diya hai.';
-      }
-      if (lower === 'next' || lower === 'next song') {
-        executeOSAction('MEDIA_CTRL', 'next');
-        return 'Next track chala raha hoon.';
-      }
-      if (lower === 'audio mode') {
-        executeOSAction('MEDIA_CTRL', 'audio');
-        return 'Crystal Audio-Only mode activate kar diya hai.';
-      }
-      if (lower === 'video mode') {
-        executeOSAction('MEDIA_CTRL', 'video');
-        return 'Video mode activate kar diya hai.';
-      }
-      return null;
-    }
-
-    async function queryNeuralAI(userPrompt) {
-      const sysPrompt = `You are NEXUS, a high-tech personal OS assistant inside a Liquid Glass mobile system. Reply concisely in the user's language (Hindi/Hinglish/English).
-Telemetry: ${db.notes.length} notes, ${db.ytSaved.length} saved tracks, ${db.passwords.length} vault keys, ${db.targets.filter(t=>t.done).length}/${db.targets.length} targets completed.
-
-If the user requests an OS action, append EXACTLY ONE tag at the very end:
-- Open module: [[OPEN:notes]] / [[OPEN:media]] / [[OPEN:passwords]] / [[OPEN:snippets]] / [[OPEN:targets]] / [[OPEN:backup]] / [[OPEN:settings]] / [[OPEN:intel]]
-- Play song/video: [[PLAY:search query]]
-- Media control: [[MEDIA_CTRL:pause]] / [[MEDIA_CTRL:play]] / [[MEDIA_CTRL:next]] / [[MEDIA_CTRL:prev]] / [[MEDIA_CTRL:audio]] / [[MEDIA_CTRL:video]]
-- Add target: [[TARGET:task text]]
-- Save note: [[NOTE:title || content]]
-- Save snippet: [[SNIPPET:title || code]]
-- Lock app: [[LOCK:now]]
-- Cloud sync: [[SYNC:now]]
-- Trigger webhook: [[WEBHOOK:payload]]`;
-
-      if (db.apis.gemini) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(db.apis.gemini)}`;
-        const contents = [
-          ...conversationHistory.slice(-6).map(m => ({
-            role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }]
-          })),
-          { role: 'user', parts: [{ text: userPrompt }] }
-        ];
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: contents
-          })
-        });
+        let res = await callGroq(groqKey, 'llama-3.3-70b-versatile', q);
+        if (!res.ok) res = await callGroq(groqKey, 'llama-3.1-8b-instant', q);
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) return reply;
+        const reply = data.choices[0].message.content;
+        out.innerText = reply;
+        speakReply(reply);
+      } catch (err) {
+        out.innerText = 'GROQ ERROR: ' + err.message;
       }
-
-      if (db.apis.groq) {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${db.apis.groq}`
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            messages: [
-              { role: 'system', content: sysPrompt },
-              ...conversationHistory.slice(-6),
-              { role: 'user', content: userPrompt }
-            ],
-            temperature: 0.6
-          })
-        });
+    } else if (activeEngine === 'gemini') {
+      const gemKey = localStorage.getItem('k_gemini');
+      if (!gemKey) {
+        out.innerText = 'ERROR: Settings (⚙️) mein GOOGLE GEMINI API KEY save karein.';
+        return;
+      }
+      try {
+        let res = await callGemini(gemKey, 'gemini-3.5-flash-lite', q);
+        if (!res.ok) res = await callGemini(gemKey, 'gemini-3-flash', q);
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
-        const reply = data.choices?.[0]?.message?.content;
-        if (reply) return reply;
+        const reply = data.candidates[0].content.parts[0].text;
+        out.innerText = reply;
+        speakReply(reply);
+      } catch (err) {
+        out.innerText = 'GEMINI ERROR: ' + err.message;
       }
-
-      if (db.apis.openai) {
+    } else {
+      const oaiKey = localStorage.getItem('k_openai');
+      if (!oaiKey) {
+        out.innerText = 'ERROR: Settings mein OPENAI KEY save karein.';
+        return;
+      }
+      try {
         const res = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${db.apis.openai}`
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: [
-              { role: 'system', content: sysPrompt },
-              ...conversationHistory.slice(-6),
-              { role: 'user', content: userPrompt }
-            ]
-          })
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + oaiKey },
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: q }] })
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
-        const reply = data.choices?.[0]?.message?.content;
-        if (reply) return reply;
-      }
-
-      return null;
-    }
-
-    async function processCommand(customText) {
-      const cmd = (typeof customText === 'string' ? customText : aiInput.value).trim();
-      if (!cmd) return;
-
-      aiInput.value = '';
-      stopSpeaking();
-      setOrbState('thinking');
-      aiOutput.textContent = 'Processing...';
-
-      const localResult = tryLocalCommand(cmd);
-      if (localResult) {
-        setOrbState(null);
-        aiOutput.textContent = localResult;
-        speakText(localResult);
-        return;
-      }
-
-      const hasAiKey = Boolean(db.apis.gemini || db.apis.groq || db.apis.openai);
-      if (!hasAiKey) {
-        setOrbState(null);
-        const fallbackMsg = 'Local command ready hai (e.g. "Play song", "Add target", "Lock app"). Full AI chat ke liye Settings (⚙) mein Gemini ya Groq API key link karein.';
-        aiOutput.textContent = fallbackMsg;
-        speakText('Full AI chat ke liye Settings mein Gemini ya Groq API key link karein.');
-        return;
-      }
-
-      try {
-        const rawReply = await queryNeuralAI(cmd);
-        setOrbState(null);
-
-        if (!rawReply) {
-          aiOutput.textContent = 'AI engine se response nahi mila. API key check karein.';
-          return;
-        }
-
-        let cleanReply = rawReply;
-        const tagMatch = rawReply.match(/\[\[([A-Z_]+):([\s\S]*?)\]\]/);
-        if (tagMatch) {
-          cleanReply = rawReply.replace(tagMatch[0], '').trim();
-          executeOSAction(tagMatch[1], tagMatch[2]);
-        }
-
-        conversationHistory.push({ role: 'user', content: cmd });
-        conversationHistory.push({ role: 'assistant', content: cleanReply });
-
-        aiOutput.textContent = cleanReply || 'Command executed.';
-        speakText(cleanReply);
+        const reply = data.choices[0].message.content;
+        out.innerText = reply;
+        speakReply(reply);
       } catch (err) {
-        setOrbState(null);
-        aiOutput.textContent = `Neural Error: ${err.message}`;
-        showToast('AI API Error');
+        out.innerText = 'OPENAI ERROR: ' + err.message;
       }
     }
+  }
 
-    sendBtn.addEventListener('click', () => processCommand());
-    aiInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processCommand(); });
+  function callGroq(key, model, prompt) {
+    return fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: 'You are NEXUS OS, a sharp, concise AI assistant. Reply directly in the user language.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.6
+      })
+    });
+  }
 
-    // ==========================================
-    // SETTINGS: SECURITY PIN + 9 APIS + HIDDEN DEV
-    // ==========================================
-    function renderSettings() {
-      const activeCount = API_REGISTRY.filter(a => Boolean(db.apis[a.id])).length;
-      const devCount = db.devPatches.length;
-      const hasPin = Boolean(db.security.pin);
-      if (devCount > 0) devDrawerOpen = true;
+  function callGemini(key, model, prompt) {
+    return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'You are NEXUS OS, a sharp AI assistant. Reply concisely in the user language.\n\nUser: ' + prompt }] }]
+      })
+    });
+  }
 
-      modalTitle.innerHTML = `
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-        SETTINGS & API VAULT (${activeCount}/9)
-      `;
+  function startVoiceCmd() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('Voice input supported nahi hai');
+    const rec = new SR();
+    rec.lang = 'hi-IN';
+    rec.onresult = e => {
+      document.getElementById('cmdInput').value = e.results[0][0].transcript;
+      runCommand();
+    };
+    rec.start();
+  }
 
-      modalBody.innerHTML = `
-        <div class="glass-panel">
-          <div class="item-top">
-            <span class="item-title">MASTER PIN SECURITY</span>
-            <span class="api-tag ${hasPin ? 'live' : ''}">${hasPin ? 'LOCK ENABLED' : 'UNLOCKED'}</span>
-          </div>
-          <p class="api-desc">App khulte hi 4-digit Liquid Glass PIN lock lagane ke liye PIN set karein.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="glass-btn-cyan" style="padding:8px 12px; font-size:0.78rem;" onclick="openPinScreen('setup1')">${hasPin ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN'}</button>
-            ${hasPin ? `
-              <button class="mini-glass-btn" onclick="openPinScreen('unlock')">Lock Now</button>
-              <button class="mini-glass-btn del" onclick="removeMasterPin()">Disable PIN</button>
-            ` : ''}
-          </div>
-        </div>
+  function speakReply(text) {
+    if (!ttsEnabled || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 300));
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  }
 
-        <div class="glass-panel" style="flex-direction:row; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.76rem; color:#cbd5e1;">Sabhi API keys local vault mein hidden rehti hain.</span>
-          <button class="glass-btn-cyan" style="padding:7px 12px; font-size:0.75rem;" onclick="saveAllApis()">SAVE ALL</button>
-        </div>
+  // --- 5. HIDDEN 2-PERSON CHAT (TEXT + VOICE NOTES VIA FIREBASE) ---
+  let chatTimer = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
 
-        <div class="item-list">
-          ${API_REGISTRY.map(api => {
-            const val = db.apis[api.id] || '';
-            const isSet = Boolean(val);
-            return `
-              <div class="api-vault-card ${isSet ? 'configured' : ''}">
-                <div class="api-head">
-                  <div class="api-name">${escapeHTML(api.name)}</div>
-                  <span class="api-tag ${isSet ? 'live' : ''}">${isSet ? 'LINKED' : 'EMPTY'}</span>
-                </div>
-                <div class="api-desc">${escapeHTML(api.desc)}</div>
-                <div class="api-input-row">
-                  <input type="password" id="api-input-${api.id}" class="glass-input" style="padding:8px 11px; font-size:0.82rem;" placeholder="${escapeHTML(api.placeholder)}" value="${escapeHTML(val)}">
-                  <button class="mini-glass-btn" onclick="toggleApiMask('${api.id}')" title="Show/Hide">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                  </button>
-                  <button class="mini-glass-btn cyan" onclick="saveSingleApi('${api.id}')">Save</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+  function enc(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function dec(str) { try { return decodeURIComponent(escape(atob(str))); } catch(e) { return str; } }
 
-        <!-- HIDDEN DEVELOPER ZONE -->
-        <div class="dev-hidden-zone">
-          <div class="dev-stealth-trigger" onclick="toggleDevDrawer()">
-            <span>SYSTEM BUILD // v4.1-NEXUS</span>
-            <span>${devDrawerOpen ? 'HIDE DEV ▲' : (devCount > 0 ? `DEV (${devCount}) ▼` : '•••')}</span>
-          </div>
-
-          ${devDrawerOpen ? `
-            <div class="dev-console-box">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.82rem; font-weight:700; color:#00f3ff; letter-spacing:0.6px;">DEVELOPER LIVE INJECTOR</span>
-                <span class="api-tag ${devCount > 0 ? 'live' : ''}">${devCount} SAVED</span>
-              </div>
-
-              <p style="font-size:0.72rem; color:#94a3b8; line-height:1.45;">
-                Naya HTML, CSS ya JS code daal kar <b>Develop & Save</b> dabayein. Purana develop kiya gaya har code automatically yaad rahega.
-              </p>
-
-              <input id="devPatchTitle" class="glass-input" style="padding:8px 11px; font-size:0.82rem;" placeholder="Feature / Patch Name (Optional)...">
-              <textarea id="devPatchCode" class="glass-textarea" style="font-family:monospace; font-size:0.78rem; min-height:105px;" placeholder="Paste HTML / <style> / <script> ya JS code here..."></textarea>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="glass-btn-cyan" style="flex:1;" onclick="developNewPatch()">+ DEVELOP & SAVE</button>
-                ${devCount > 0 ? `
-                  <button class="glass-btn-danger" onclick="resetAllDevPatches()">DELETE / RESET ALL</button>
-                ` : ''}
-              </div>
-
-              ${devCount > 0 ? `
-                <div style="margin-top:4px; display:flex; flex-direction:column; gap:8px;">
-                  <div style="font-size:0.74rem; font-weight:700; color:#cbd5e1;">ACTIVE DEVELOPED MEMORY (${devCount}):</div>
-                  ${db.devPatches.map((p, idx) => `
-                    <div class="dev-patch-card">
-                      <div class="item-top">
-                        <span style="font-size:0.8rem; font-weight:700; color:#00f3ff;">#${idx + 1} ${escapeHTML(p.label)}</span>
-                        <button class="mini-glass-btn del" onclick="deleteSinglePatch(${idx})">Delete</button>
-                      </div>
-                      <div class="code-box">${escapeHTML(p.code)}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </div>
-          ` : ''}
-        </div>
-      `;
+  function openChat() {
+    const fb = localStorage.getItem('k_firebase');
+    if (!fb) {
+      alert('Pehle Settings (⚙️) mein apna Firebase Realtime DB URL save karein!');
+      return;
     }
+    openModal('chatModal');
+    loadChat();
+    chatTimer = setInterval(loadChat, 2500);
+  }
 
-    function toggleDevDrawer() {
-      devDrawerOpen = !devDrawerOpen;
-      renderSettings();
-    }
+  function closeChat() {
+    clearInterval(chatTimer);
+    closeModal('chatModal');
+  }
 
-    function toggleApiMask(id) {
-      const inp = document.getElementById(`api-input-${id}`);
-      if (!inp) return;
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
+  function getFbUrl() {
+    let url = (localStorage.getItem('k_firebase') || '').replace(/\/$/, '');
+    return url + '/nexus_shadow_room.json';
+  }
 
-    function saveSingleApi(id) {
-      const inp = document.getElementById(`api-input-${id}`);
-      if (!inp) return;
-      db.apis[id] = inp.value.trim();
-      saveDB();
-      if (id === 'weather') refreshTelemetryBar();
-      NexusSFX.play('pinSuccess');
-      renderSettings();
-      showToast('API configuration updated');
-    }
-
-    function saveAllApis() {
-      API_REGISTRY.forEach(api => {
-        const inp = document.getElementById(`api-input-${api.id}`);
-        if (inp) db.apis[api.id] = inp.value.trim();
-      });
-      saveDB();
-      refreshTelemetryBar();
-      NexusSFX.play('pinSuccess');
-      renderSettings();
-      showToast('All API keys saved securely');
-    }
-
-    // ==========================================
-    // NEXUS CRYSTAL GLASS MEDIA DECK
-    // ==========================================
-    function renderMediaDeck() {
-      destroyStreamEngine();
-      modalTitle.innerHTML = `
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff4da6" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        NEXUS MEDIA DECK
-      `;
-
-      modalBody.innerHTML = `
-        <div id="nexusPlayerDeck" class="nexus-deck ${currentTrack ? 'active' : ''}">
-          <div class="deck-top-strip">
-            <div class="mode-switch">
-              <button id="btnVideoMode" class="mode-pill ${!isAudioOnly ? 'active' : ''}" onclick="setDeckMode(false)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>
-                VIDEO
-              </button>
-              <button id="btnAudioMode" class="mode-pill ${isAudioOnly ? 'active' : ''}" onclick="setDeckMode(true)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-                AUDIO
-              </button>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="mini-glass-btn cyan" onclick="toggleDeckFullscreen()" title="Fullscreen">Full</button>
-              <button class="mini-glass-btn del" onclick="stopDeck()">Close</button>
-            </div>
-          </div>
-
-          <div id="viewportWrapper" class="viewport-wrapper ${isAudioOnly ? 'audio-only' : ''}">
-            <div id="streamEngineBox">
-              <div id="ytPlayerTarget"></div>
-            </div>
-            <div id="playerBootMask" class="player-boot-mask">
-              <div class="boot-ring"></div>
-              <span style="font-size:0.7rem; color:#94a3b8; letter-spacing:1.2px;">INITIALIZING STREAM</span>
-            </div>
-            <div class="touch-shield" onclick="togglePlayPause()"></div>
-            <div class="audio-visualizer">
-              <div style="font-size:0.72rem; color:#00f3ff; letter-spacing:2px; font-weight:700;">CRYSTAL AUDIO ENGINE</div>
-            </div>
-          </div>
-
-          <div class="beat-spectrum-strip">
-            <div class="beat-bar"></div><div class="beat-bar"></div><div class="beat-bar"></div>
-            <div class="beat-bar"></div><div class="beat-bar"></div><div class="beat-bar"></div>
-            <div class="beat-bar"></div><div class="beat-bar"></div><div class="beat-bar"></div>
-            <div class="beat-bar"></div><div class="beat-bar"></div><div class="beat-bar"></div>
-            <div class="beat-bar"></div><div class="beat-bar"></div>
-          </div>
-
-          <div class="deck-controls">
-            <div>
-              <div class="deck-track-title" id="deckTitle">${currentTrack ? escapeHTML(currentTrack.title) : 'Select a track'}</div>
-              <div class="deck-track-sub" id="deckSub">${currentTrack ? escapeHTML(currentTrack.channel) : 'STANDBY'}</div>
-            </div>
-
-            <div>
-              <input type="range" id="seekSlider" class="neon-slider" min="0" max="100" value="0" oninput="seekTrack(this.value)">
-              <div class="time-row">
-                <span id="currTime">00:00</span>
-                <span id="totalTime">00:00</span>
-              </div>
-            </div>
-
-            <div class="transport-row">
-              <button class="ctrl-btn" onclick="playPrevTrack()" title="Previous">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
-              </button>
-              <button class="ctrl-btn" onclick="skipSeconds(-10)">-10s</button>
-              <button id="mainPlayBtn" class="play-main-btn" onclick="togglePlayPause()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-              </button>
-              <button class="ctrl-btn" onclick="skipSeconds(10)">+10s</button>
-              <button class="ctrl-btn" onclick="playNextTrack()" title="Next">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
-              </button>
-            </div>
-
-            <div class="deck-settings-grid">
-              <div class="setting-pill">
-                <span>Speed</span>
-                <select id="speedSelect" onchange="changeSpeed(this.value)">
-                  <option value="0.75" ${playbackSpeed===0.75?'selected':''}>0.75x</option>
-                  <option value="1" ${playbackSpeed===1?'selected':''}>1.0x</option>
-                  <option value="1.25" ${playbackSpeed===1.25?'selected':''}>1.25x</option>
-                  <option value="1.5" ${playbackSpeed===1.5?'selected':''}>1.5x</option>
-                  <option value="2" ${playbackSpeed===2?'selected':''}>2.0x</option>
-                </select>
-              </div>
-
-              <div class="setting-pill">
-                <span>Loop</span>
-                <button id="loopToggleBtn" class="${isLooping ? 'on' : ''}" onclick="toggleLoop()">${isLooping ? 'ON' : 'OFF'}</button>
-              </div>
-
-              <div class="setting-pill">
-                <span>Volume</span>
-                <input type="range" class="neon-slider" style="width:68px;" min="0" max="100" value="${playerVolume}" oninput="changeVolume(this.value)">
-              </div>
-
-              <div class="setting-pill">
-                <span>Library</span>
-                <button onclick="saveCurrentToLibrary()">+ Save</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel row-panel">
-          <input id="mediaSearchInput" class="glass-input" placeholder="Search song, artist, video ya link..." onkeypress="if(event.key==='Enter') searchMediaStream(false)">
-          <button class="glass-btn-pink" onclick="searchMediaStream(false)">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            Search
-          </button>
-        </div>
-
-        <div class="filter-tabs">
-          <button class="tab-btn ${mediaTab === 'search' ? 'active' : ''}" onclick="switchMediaTab('search')">Results (${searchResults.length})</button>
-          <button class="tab-btn ${mediaTab === 'saved' ? 'active' : ''}" onclick="switchMediaTab('saved')">Library (${db.ytSaved.length})</button>
-        </div>
-
-        <div id="mediaTrackList" class="item-list"></div>
-      `;
-
-      renderTrackList();
-      if (currentTrack) initStreamPlayer(currentTrack.id);
-    }
-
-    function toggleDeckFullscreen() {
-      const vp = document.getElementById('viewportWrapper');
-      if (!vp) return;
-      if (!document.fullscreenElement) {
-        if (vp.requestFullscreen) vp.requestFullscreen();
-        else if (vp.webkitRequestFullscreen) vp.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-      }
-    }
-
-    function extractStreamId(input) {
-      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-      const match = input.match(regExp);
-      return match ? match[1] : null;
-    }
-
-    async function searchMediaStream(autoPlayFirst = false) {
-      const inp = document.getElementById('mediaSearchInput');
-      const q = inp ? inp.value.trim() : '';
-      if (!q) return showToast('Song ya video ka naam likhein');
-
-      const directId = extractStreamId(q);
-      if (directId) {
-        const track = {
-          id: directId,
-          title: 'Direct Stream #' + directId,
-          channel: 'NEXUS Stream',
-          thumb: `https://i.ytimg.com/vi/${directId}/mqdefault.jpg`
-        };
-        currentQueue = [track];
-        currentIndex = 0;
-        startTrack(track);
+  async function loadChat() {
+    try {
+      const res = await fetch(getFbUrl());
+      const data = await res.json();
+      const box = document.getElementById('chatBox');
+      if (!data) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:11px;margin-top:20px;">ENCRYPTED ROOM READY.</div>';
         return;
       }
-
-      const apiKey = db.apis.youtube;
-      if (!apiKey) {
-        const listEl = document.getElementById('mediaTrackList');
-        if (listEl) {
-          listEl.innerHTML = `
-            <div class="glass-panel" style="align-items:center; text-align:center;">
-              <p style="font-size:0.82rem; color:#cbd5e1;">Stream search engine abhi linked nahi hai. Settings mein jaakar apni YouTube Data API key save karein.</p>
-              <button class="glass-btn-cyan" onclick="openModule('settings')">Open API Vault</button>
-            </div>
-          `;
-        }
-        return;
-      }
-
-      mediaTab = 'search';
-      const listEl = document.getElementById('mediaTrackList');
-      if (listEl) listEl.innerHTML = '<div class="empty-msg">Fetching streams...</div>';
-
-      try {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(q)}&key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-
-        if (data.error) {
-          if (listEl) listEl.innerHTML = `<div class="empty-msg" style="color:#fda4af;">Stream Error: ${escapeHTML(data.error.message)}</div>`;
-          return;
-        }
-
-        searchResults = (data.items || []).map(item => ({
-          id: item.id.videoId,
-          title: decodeEntities(item.snippet.title),
-          channel: decodeEntities(item.snippet.channelTitle),
-          thumb: item.snippet.thumbnails.medium ? item.snippet.thumbnails.medium.url : ''
-        }));
-
-        renderMediaDeck();
-        if (autoPlayFirst && searchResults.length > 0) playFromQueue('search', 0);
-      } catch (err) {
-        if (listEl) listEl.innerHTML = '<div class="empty-msg" style="color:#fda4af;">Network error. Connection check karein.</div>';
-      }
-    }
-
-    function switchMediaTab(tab) {
-      mediaTab = tab;
-      renderMediaDeck();
-    }
-
-    function renderTrackList() {
-      const listEl = document.getElementById('mediaTrackList');
-      if (!listEl) return;
-
-      const list = mediaTab === 'search' ? searchResults : db.ytSaved;
-
-      if (list.length === 0) {
-        listEl.innerHTML = mediaTab === 'search'
-          ? '<div class="empty-msg">Upar search box mein koi bhi gaana ya video search karein.</div>'
-          : '<div class="empty-msg">Library khali hai. Tracks save karke apni playlist banayein.</div>';
-        return;
-      }
-
-      listEl.innerHTML = list.map((item, idx) => {
-        const isCurrent = currentTrack && currentTrack.id === item.id;
-        return `
-          <div class="track-card ${isCurrent ? 'playing-now' : ''}">
-            <img class="track-art" src="${escapeHTML(item.thumb)}" onclick="playFromQueue('${mediaTab}', ${idx})">
-            <div class="track-meta">
-              <div class="track-title" onclick="playFromQueue('${mediaTab}', ${idx})">${escapeHTML(item.title)}</div>
-              <div class="track-artist">${escapeHTML(item.channel)}</div>
-              <div class="track-actions">
-                <button class="mini-glass-btn cyan" onclick="playFromQueue('${mediaTab}', ${idx})">${isCurrent ? 'Active' : 'Play'}</button>
-                ${mediaTab === 'search'
-                  ? `<button class="mini-glass-btn pink" onclick="saveResultToLibrary(${idx})">+ Library</button>`
-                  : `<button class="mini-glass-btn del" onclick="removeFromLibrary(${idx})">Remove</button>`}
-              </div>
-            </div>
-          </div>
-        `;
+      const myAlias = localStorage.getItem('k_alias') || 'NODE-1';
+      const items = Object.values(data);
+      box.innerHTML = items.map(m => {
+        const isMe = m.sender === myAlias;
+        const body = m.type === 'audio'
+          ? `<audio controls src="${m.payload}"></audio>`
+          : `<div>${dec(m.payload)}</div>`;
+        return `<div class="msg ${isMe ? 'me' : 'other'}">
+          ${body}
+          <div class="msg-meta">${m.sender} • ${m.time}</div>
+        </div>`;
       }).join('');
-    }
+    } catch (e) {}
+  }
 
-    function playFromQueue(source, idx) {
-      currentQueue = source === 'search' ? [...searchResults] : [...db.ytSaved];
-      currentIndex = idx;
-      if (currentQueue[idx]) startTrack(currentQueue[idx]);
-    }
+  async function sendSecretText() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    const myAlias = localStorage.getItem('k_alias') || 'NODE-1';
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    await fetch(getFbUrl(), {
+      method: 'POST',
+      body: JSON.stringify({ sender: myAlias, type: 'text', payload: enc(txt), time })
+    });
+    loadChat();
+  }
 
-    function startTrack(track) {
-      currentTrack = track;
-      const deck = document.getElementById('nexusPlayerDeck');
-      if (deck) deck.classList.add('active');
-      const dTitle = document.getElementById('deckTitle');
-      const dSub = document.getElementById('deckSub');
-      if (dTitle) dTitle.textContent = track.title;
-      if (dSub) dSub.textContent = track.channel;
-      const mask = document.getElementById('playerBootMask');
-      if (mask) mask.classList.remove('hidden');
-      renderTrackList();
-
-      if (streamPlayer && typeof streamPlayer.loadVideoById === 'function') {
-        streamPlayer.loadVideoById(track.id);
-        streamPlayer.setPlaybackRate(playbackSpeed);
-        streamPlayer.setVolume(playerVolume);
-      } else {
-        initStreamPlayer(track.id);
-      }
-    }
-
-    function setPlayIcon(isPlaying) {
-      const btn = document.getElementById('mainPlayBtn');
-      if (!btn) return;
-      btn.innerHTML = isPlaying
-        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
-        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
-    }
-
-    function initStreamPlayer(videoId) {
-      if (!window.YT || !window.YT.Player) {
-        setTimeout(() => initStreamPlayer(videoId), 300);
-        return;
-      }
-
-      destroyStreamEngine();
-      const box = document.getElementById('streamEngineBox');
-      if (!box) return;
-      box.innerHTML = '<div id="ytPlayerTarget"></div>';
-
-      streamPlayer = new YT.Player('ytPlayerTarget', {
-        height: '100%',
-        width: '100%',
-        videoId: videoId,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          modestbranding: 1,
-          rel: 0,
-          playsinline: 1
-        },
-        events: {
-          onReady: (e) => {
-            e.target.setVolume(playerVolume);
-            e.target.setPlaybackRate(playbackSpeed);
-            e.target.playVideo();
-            startProgressLoop();
-          },
-          onStateChange: (e) => {
-            const mask = document.getElementById('playerBootMask');
-            if (e.data === YT.PlayerState.PLAYING) {
-              if (mask) mask.classList.add('hidden');
-              setPlayIcon(true);
-              startBeatEngine();
-            } else if (e.data === YT.PlayerState.PAUSED) {
-              setPlayIcon(false);
-              stopBeatEngine();
-            } else if (e.data === YT.PlayerState.ENDED) {
-              stopBeatEngine();
-              if (isLooping) {
-                streamPlayer.seekTo(0);
-                streamPlayer.playVideo();
-              } else {
-                playNextTrack();
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function startProgressLoop() {
-      if (progressTimer) clearInterval(progressTimer);
-      progressTimer = setInterval(() => {
-        if (!streamPlayer || typeof streamPlayer.getCurrentTime !== 'function') return;
-        const curr = streamPlayer.getCurrentTime() || 0;
-        const dur = streamPlayer.getDuration() || 0;
-        const slider = document.getElementById('seekSlider');
-        const cEl = document.getElementById('currTime');
-        const tEl = document.getElementById('totalTime');
-
-        if (dur > 0 && slider) slider.value = (curr / dur) * 100;
-        if (cEl) cEl.textContent = formatTime(curr);
-        if (tEl) tEl.textContent = formatTime(dur);
-      }, 500);
-    }
-
-    function togglePlayPause() {
-      if (!streamPlayer || typeof streamPlayer.getPlayerState !== 'function') return;
-      const state = streamPlayer.getPlayerState();
-      if (state === YT.PlayerState.PLAYING) streamPlayer.pauseVideo();
-      else streamPlayer.playVideo();
-    }
-
-    function seekTrack(percent) {
-      if (!streamPlayer || typeof streamPlayer.getDuration !== 'function') return;
-      const dur = streamPlayer.getDuration();
-      if (dur > 0) streamPlayer.seekTo((percent / 100) * dur, true);
-    }
-
-    function skipSeconds(sec) {
-      if (!streamPlayer || typeof streamPlayer.getCurrentTime !== 'function') return;
-      const curr = streamPlayer.getCurrentTime();
-      streamPlayer.seekTo(Math.max(0, curr + sec), true);
-    }
-
-    function playNextTrack() {
-      if (!currentQueue.length) return;
-      currentIndex = (currentIndex + 1) % currentQueue.length;
-      startTrack(currentQueue[currentIndex]);
-    }
-
-    function playPrevTrack() {
-      if (!currentQueue.length) return;
-      currentIndex = (currentIndex - 1 + currentQueue.length) % currentQueue.length;
-      startTrack(currentQueue[currentIndex]);
-    }
-
-    function setDeckMode(audioOnly) {
-      isAudioOnly = audioOnly;
-      const vBtn = document.getElementById('btnVideoMode');
-      const aBtn = document.getElementById('btnAudioMode');
-      const vp = document.getElementById('viewportWrapper');
-      if (vBtn) vBtn.classList.toggle('active', !audioOnly);
-      if (aBtn) aBtn.classList.toggle('active', audioOnly);
-      if (vp) vp.classList.toggle('audio-only', audioOnly);
-    }
-
-    function changeSpeed(val) {
-      playbackSpeed = parseFloat(val);
-      if (streamPlayer && typeof streamPlayer.setPlaybackRate === 'function') {
-        streamPlayer.setPlaybackRate(playbackSpeed);
-      }
-      showToast(`Speed: ${playbackSpeed}x`);
-    }
-
-    function toggleLoop() {
-      isLooping = !isLooping;
-      const btn = document.getElementById('loopToggleBtn');
-      if (btn) {
-        btn.textContent = isLooping ? 'ON' : 'OFF';
-        btn.classList.toggle('on', isLooping);
-      }
-      showToast(`Loop: ${isLooping ? 'ON' : 'OFF'}`);
-    }
-
-    function changeVolume(val) {
-      playerVolume = parseInt(val, 10);
-      if (streamPlayer && typeof streamPlayer.setVolume === 'function') {
-        streamPlayer.setVolume(playerVolume);
-      }
-    }
-
-    function stopDeck() {
-      destroyStreamEngine();
-      currentTrack = null;
-      const deck = document.getElementById('nexusPlayerDeck');
-      if (deck) deck.classList.remove('active');
-      renderTrackList();
-    }
-
-    function saveResultToLibrary(idx) {
-      const item = searchResults[idx];
-      if (!item) return;
-      if (db.ytSaved.some(x => x.id === item.id)) return showToast('Already in Library');
-      db.ytSaved.unshift(item);
-      saveDB();
-      renderMediaDeck();
-      showToast('Saved to Library');
-    }
-
-    function saveCurrentToLibrary() {
-      if (!currentTrack) return;
-      if (db.ytSaved.some(x => x.id === currentTrack.id)) return showToast('Already in Library');
-      db.ytSaved.unshift(currentTrack);
-      saveDB();
-      showToast('Saved to Library');
-    }
-
-    function removeFromLibrary(idx) {
-      db.ytSaved.splice(idx, 1);
-      saveDB();
-      renderMediaDeck();
-      showToast('Removed from Library');
-    }
-
-    // ==========================================
-    // SECURE NOTES, KEY VAULT, SNIPPETS, TARGETS
-    // ==========================================
-    function renderNotes() {
-      modalTitle.textContent = 'SECURE NOTES';
-      modalBody.innerHTML = `
-        <div class="glass-panel">
-          <input id="noteTitle" class="glass-input" placeholder="Note Title...">
-          <textarea id="noteContent" class="glass-textarea" placeholder="Write private note..."></textarea>
-          <button class="glass-btn-cyan" onclick="addNote()">+ SAVE NOTE</button>
-        </div>
-        <div class="item-list">
-          ${db.notes.length === 0 ? '<div class="empty-msg">Koi note save nahi hai.</div>' : 
-            db.notes.map((n, i) => `
-              <div class="data-item">
-                <div class="item-top">
-                  <span class="item-title">${escapeHTML(n.title)}</span>
-                  <button class="mini-glass-btn del" onclick="deleteItem('notes', ${i}, renderNotes)">Delete</button>
-                </div>
-                <div class="item-body">${escapeHTML(n.content)}</div>
-              </div>
-            `).join('')}
-        </div>
-      `;
-    }
-
-    function addNote() {
-      const title = document.getElementById('noteTitle').value.trim();
-      const content = document.getElementById('noteContent').value.trim();
-      if (!title || !content) return showToast('Title aur note dono bharein');
-      db.notes.unshift({ title, content, date: Date.now() });
-      saveDB();
-      renderNotes();
-      showToast('Note saved locally');
-    }
-
-    function renderPasswords() {
-      modalTitle.textContent = 'KEY VAULT';
-      modalBody.innerHTML = `
-        <div class="glass-panel">
-          <input id="pwSite" class="glass-input" placeholder="App / Platform">
-          <input id="pwUser" class="glass-input" placeholder="Username / ID">
-          <input id="pwPass" class="glass-input" placeholder="Password / Key">
-          <button class="glass-btn-cyan" onclick="addPassword()">+ SAVE CREDENTIAL</button>
-        </div>
-        <div class="item-list">
-          ${db.passwords.length === 0 ? '<div class="empty-msg">Vault abhi khali hai.</div>' :
-            db.passwords.map((p, i) => `
-              <div class="data-item">
-                <div class="item-top">
-                  <span class="item-title">${escapeHTML(p.site)}</span>
-                  <button class="mini-glass-btn del" onclick="deleteItem('passwords', ${i}, renderPasswords)">Delete</button>
-                </div>
-                <div class="item-body">ID: ${escapeHTML(p.user)}</div>
-                <div class="item-body" id="pw-val-${i}">Key: ••••••••</div>
-                <div class="item-actions">
-                  <button class="mini-glass-btn" onclick="togglePw(${i})">Show/Hide</button>
-                  <button class="mini-glass-btn cyan" onclick="copyText(db.passwords[${i}].pass)">Copy Key</button>
-                </div>
-              </div>
-            `).join('')}
-        </div>
-      `;
-    }
-
-    function addPassword() {
-      const site = document.getElementById('pwSite').value.trim();
-      const user = document.getElementById('pwUser').value.trim();
-      const pass = document.getElementById('pwPass').value.trim();
-      if (!site || !pass) return showToast('Platform aur password zaroori hai');
-      db.passwords.unshift({ site, user, pass });
-      saveDB();
-      renderPasswords();
-      showToast('Saved in Key Vault');
-    }
-
-    function togglePw(i) {
-      const el = document.getElementById(`pw-val-${i}`);
-      el.textContent = el.textContent.includes('••••') ? `Key: ${db.passwords[i].pass}` : 'Key: ••••••••';
-    }
-
-    function renderSnippets() {
-      modalTitle.textContent = 'CODE SNIPPETS';
-      modalBody.innerHTML = `
-        <div class="glass-panel">
-          <input id="snipTitle" class="glass-input" placeholder="Snippet Name">
-          <textarea id="snipCode" class="glass-textarea" placeholder="Paste script, command, or prompt..."></textarea>
-          <button class="glass-btn-pink" onclick="addSnippet()">+ SAVE SNIPPET</button>
-        </div>
-        <div class="item-list">
-          ${db.snippets.length === 0 ? '<div class="empty-msg">Koi snippet save nahi hai.</div>' :
-            db.snippets.map((s, i) => `
-              <div class="data-item">
-                <div class="item-top">
-                  <span class="item-title" style="color:#ff79c6;">${escapeHTML(s.title)}</span>
-                  <div class="item-actions">
-                    <button class="mini-glass-btn cyan" onclick="copyText(db.snippets[${i}].code)">Copy</button>
-                    <button class="mini-glass-btn del" onclick="deleteItem('snippets', ${i}, renderSnippets)">Del</button>
-                  </div>
-                </div>
-                <div class="code-box">${escapeHTML(s.code)}</div>
-              </div>
-            `).join('')}
-        </div>
-      `;
-    }
-
-    function addSnippet() {
-      const title = document.getElementById('snipTitle').value.trim();
-      const code = document.getElementById('snipCode').value.trim();
-      if (!title || !code) return showToast('Naam aur code dono daalein');
-      db.snippets.unshift({ title, code });
-      saveDB();
-      renderSnippets();
-      showToast('Snippet saved');
-    }
-
-    function renderTargets() {
-      modalTitle.textContent = 'DAILY TARGETS';
-      modalBody.innerHTML = `
-        <div class="glass-panel row-panel">
-          <input id="targetInput" class="glass-input" placeholder="Aaj ka target likhein...">
-          <button class="glass-btn-cyan" onclick="addTarget()">+ Add</button>
-        </div>
-        <div class="item-list">
-          ${db.targets.length === 0 ? '<div class="empty-msg">Aaj koi target set nahi hai.</div>' :
-            db.targets.map((t, i) => `
-              <div class="data-item target-row">
-                <label class="target-left">
-                  <input type="checkbox" class="target-check" ${t.done ? 'checked' : ''} onchange="toggleTarget(${i})">
-                  <span class="item-body ${t.done ? 'target-done' : ''}">${escapeHTML(t.text)}</span>
-                </label>
-                <button class="mini-glass-btn del" onclick="deleteItem('targets', ${i}, renderTargets)">Del</button>
-              </div>
-            `).join('')}
-        </div>
-      `;
-    }
-
-    function addTarget() {
-      const text = document.getElementById('targetInput').value.trim();
-      if (!text) return showToast('Target likhein pehle');
-      db.targets.unshift({ text, done: false });
-      saveDB();
-      renderTargets();
-    }
-
-    function toggleTarget(i) {
-      db.targets[i].done = !db.targets[i].done;
-      saveDB();
-      renderTargets();
-    }
-
-    // ==========================================
-    // GITHUB CLOUD SYNC + JSON BACKUP
-    // ==========================================
-    function renderBackup() {
-      const hasGithub = Boolean(db.apis.github);
-      modalTitle.textContent = 'CLOUD SYNC & BACKUP';
-      modalBody.innerHTML = `
-        <div class="glass-panel">
-          <div class="item-top">
-            <span class="item-title">GITHUB ENCRYPTED CLOUD SYNC</span>
-            <span class="api-tag ${hasGithub ? 'live' : ''}">${hasGithub ? 'READY' : 'NO TOKEN'}</span>
-          </div>
-          <p class="api-desc">Apne GitHub Personal Access Token (gist scope) se private cloud par saara data sync aur restore karein.</p>
-          ${db.cloudGistId ? `<div style="font-size:0.72rem; color:#00f3ff; font-family:monospace;">Gist ID: ${escapeHTML(db.cloudGistId)}</div>` : ''}
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="glass-btn-cyan" style="flex:1;" onclick="pushGitHubCloudSync()">⬆ PUSH TO CLOUD</button>
-            <button class="glass-btn-pink" style="flex:1;" onclick="pullGitHubCloudSync()">⬇ PULL FROM CLOUD</button>
-          </div>
-        </div>
-
-        <div class="glass-panel">
-          <span class="item-title" style="font-size:0.86rem;">LOCAL FILE BACKUP</span>
-          <button class="glass-btn-cyan" onclick="exportBackup()">DOWNLOAD BACKUP (.JSON)</button>
-          <button class="mini-glass-btn" style="padding:10px; justify-content:center;" onclick="copyText(JSON.stringify(db))">COPY RAW JSON</button>
-        </div>
-
-        <div class="glass-panel">
-          <p style="font-size:0.82rem; color:#cbd5e1;">Restore State (JSON paste karein):</p>
-          <textarea id="importArea" class="glass-textarea" placeholder='Paste backup JSON here...'></textarea>
-          <button class="glass-btn-pink" onclick="importBackup()">RESTORE DATA</button>
-        </div>
-      `;
-    }
-
-    async function pushGitHubCloudSync() {
-      const token = db.apis.github;
-      if (!token) {
-        showToast('Settings mein GitHub Cloud Sync Token save karein');
-        return;
-      }
-      showToast('Syncing to GitHub Cloud...');
-      const payload = {
-        description: 'NEXUS OS Encrypted State Backup',
-        public: false,
-        files: {
-          'nexus_os_state.json': {
-            content: JSON.stringify(db, null, 2)
-          }
-        }
-      };
-
+  async function toggleVoiceNote() {
+    const btn = document.getElementById('recBtn');
+    if (!isRecording) {
       try {
-        const endpoint = db.cloudGistId
-          ? `https://api.github.com/gists/${db.cloudGistId}`
-          : 'https://api.github.com/gists';
-        const method = db.cloudGistId ? 'PATCH' : 'POST';
-
-        const res = await fetch(endpoint, {
-          method: method,
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.id) {
-          db.cloudGistId = data.id;
-          saveDB();
-          NexusSFX.play('pinSuccess');
-          if (activeModuleName === 'backup') renderBackup();
-          showToast('Cloud Sync Complete!');
-        } else {
-          showToast('Sync Error: ' + (data.message || 'Check token'));
-        }
-      } catch (e) {
-        showToast('Network error during Cloud Sync');
-      }
-    }
-
-    async function pullGitHubCloudSync() {
-      const token = db.apis.github;
-      if (!token) return showToast('Settings mein GitHub Token daalein');
-      if (!db.cloudGistId) return showToast('Pehle Push to Cloud karein ya Gist ID restore karein');
-
-      showToast('Pulling state from Cloud...');
-      try {
-        const res = await fetch(`https://api.github.com/gists/${db.cloudGistId}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json'
-          }
-        });
-        const data = await res.json();
-        const rawContent = data.files?.['nexus_os_state.json']?.content;
-        if (rawContent) {
-          const parsed = JSON.parse(rawContent);
-          db = { ...db, ...parsed };
-          saveDB();
-          bootAllDevPatches();
-          NexusSFX.play('pinSuccess');
-          if (activeModuleName === 'backup') renderBackup();
-          showToast('Cloud State Restored!');
-        } else {
-          showToast('Cloud backup file nahi mili');
-        }
-      } catch (e) {
-        showToast('Cloud pull failed');
-      }
-    }
-
-    function exportBackup() {
-      const dataStr = JSON.stringify(db, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nexus_os_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup exported');
-    }
-
-    function importBackup() {
-      try {
-        const raw = document.getElementById('importArea').value.trim();
-        const parsed = JSON.parse(raw);
-        if (parsed.notes && parsed.passwords && parsed.targets) {
-          db = {
-            notes: parsed.notes || [],
-            passwords: parsed.passwords || [],
-            snippets: parsed.snippets || [],
-            targets: parsed.targets || [],
-            ytSaved: parsed.ytSaved || [],
-            apis: parsed.apis || db.apis || {},
-            devPatches: parsed.devPatches || [],
-            voiceReply: typeof parsed.voiceReply === 'boolean' ? parsed.voiceReply : true,
-            sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : true,
-            security: parsed.security || db.security || { pin: '' },
-            weatherCity: parsed.weatherCity || db.weatherCity || 'Champawat',
-            cloudGistId: parsed.cloudGistId || db.cloudGistId || ''
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const myAlias = localStorage.getItem('k_alias') || 'NODE-1';
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            await fetch(getFbUrl(), {
+              method: 'POST',
+              body: JSON.stringify({ sender: myAlias, type: 'audio', payload: reader.result, time })
+            });
+            loadChat();
           };
-          saveDB();
-          bootAllDevPatches();
-          NexusSFX.play('pinSuccess');
-          showToast('State restored');
-        } else {
-          showToast('Invalid backup format');
-        }
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.classList.add('recording');
+        btn.innerText = '⏹ SEND';
+        sfx(2800, 0.025);
       } catch (e) {
-        showToast('Invalid JSON');
+        alert('Mic permission denied!');
       }
+    } else {
+      mediaRecorder.stop();
+      isRecording = false;
+      btn.classList.remove('recording');
+      btn.innerText = '🎙 REC';
+      sfx(2000, 0.025);
     }
+  }
 
-    function deleteItem(collection, index, renderFn) {
-      db[collection].splice(index, 1);
-      saveDB();
-      renderFn();
-      showToast('Deleted');
+  async function wipeChat() {
+    if (!confirm('Dono phones se saari chat permanently delete karein?')) return;
+    await fetch(getFbUrl(), { method: 'DELETE' });
+    loadChat();
+  }
+
+  // --- 6. TELEMETRY, YOUTUBE V3 & TASKS ---
+  async function fetchTelemetry() {
+    const wKey = localStorage.getItem('k_weather');
+    const nKey = localStorage.getItem('k_news');
+    if (wKey) {
+      try {
+        const r = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=Champawat,IN&units=metric&appid=${wKey}`);
+        const d = await r.json();
+        if (d.main) document.getElementById('weatherTxt').innerText = `${Math.round(d.main.temp)}°C ${d.weather[0].main.toUpperCase()}`;
+      } catch(e) {}
     }
-
-    // Boot Sequence
-    updateCounts();
-    updateBrainStatus();
-    updateLockHeaderState();
-    bootAllDevPatches();
-    refreshTelemetryBar();
-
-    if (db.security && db.security.pin) {
-      openPinScreen('unlock');
+    if (nKey) {
+      try {
+        const r = await fetch(`https://gnews.io/api/v4/top-headlines?category=technology&lang=en&country=in&max=1&apikey=${nKey}`);
+        const d = await r.json();
+        if (d.articles && d.articles[0]) document.getElementById('newsTxt').innerText = d.articles[0].title.slice(0, 26) + '...';
+      } catch(e) {}
     }
-  </script>
+  }
+
+  async function searchYT() {
+    const key = localStorage.getItem('k_yt');
+    const q = document.getElementById('ytQuery').value.trim();
+    if (!key) return alert('Settings mein YouTube Data API v3 key dalen');
+    if (!q) return;
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(q)}&key=${key}`);
+    const data = await res.json();
+    const box = document.getElementById('ytResults');
+    if (!data.items) return alert('YouTube API Error');
+    box.innerHTML = data.items.map(i => `
+      <div class="mod-card glass" onclick="playYT('${i.id.videoId}')">
+        <div class="mod-title">${i.snippet.title}</div>
+        <div class="mod-sub">${i.snippet.channelTitle}</div>
+      </div>
+    `).join('');
+  }
+
+  function playYT(id) {
+    document.getElementById('ytPlayer').innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${id}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+  }
+
+  function renderTasks() {
+    const list = JSON.parse(localStorage.getItem('nx_tasks') || '[]');
+    document.getElementById('taskList').innerHTML = list.map((t, idx) => `
+      <div class="mod-card glass" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>${t}</span>
+        <span style="color:var(--danger);font-weight:bold;" onclick="delTask(${idx})">✕</span>
+      </div>
+    `).join('');
+  }
+  function addTask() {
+    const inp = document.getElementById('taskInput');
+    if (!inp.value.trim()) return;
+    const list = JSON.parse(localStorage.getItem('nx_tasks') || '[]');
+    list.push(inp.value.trim());
+    localStorage.setItem('nx_tasks', JSON.stringify(list));
+    inp.value = '';
+    renderTasks();
+  }
+  function delTask(idx) {
+    const list = JSON.parse(localStorage.getItem('nx_tasks') || '[]');
+    list.splice(idx, 1);
+    localStorage.setItem('nx_tasks', JSON.stringify(list));
+    renderTasks();
+  }
+</script>
 </body>
 </html>
